@@ -10,6 +10,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.XLSX_PLAIN = window.XLSX;</script>
+<!-- xlsx-js-style: fork SheetJS 0.18.5 yang bisa menulis warna/font/border sel.
+     Hanya dipakai untuk unduhan Excel Legger; fitur lain tetap memakai SheetJS
+     biasa yang sudah terbukti bisa dibuka di Excel HP. Bila pustaka ini gagal
+     termuat, unduhan legger tetap jalan dengan SheetJS biasa (tanpa warna). -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>
+  window.XLSX_STYLE = window.XLSX;
+  window.XLSX = window.XLSX_PLAIN || window.XLSX_STYLE;
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
@@ -101,6 +111,7 @@
     }
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -400,10 +411,88 @@
     .stats{grid-template-columns:1fr 1fr}
     .stat .v{font-size:21px}
   }
+  /* Peringatan nama sama pada pencocokan template */
+  .dup-warning{margin-top:12px;background:var(--danger-soft);border:2px solid var(--danger);
+    border-radius:13px;padding:14px 16px;font-size:14px;line-height:1.6;color:var(--ink)}
+  .dup-warning h4{margin:0 0 6px;font-size:15.5px;font-weight:800;color:var(--danger);
+    text-transform:uppercase;letter-spacing:.02em}
+  .dup-warning ul{margin:7px 0;padding-left:20px}
+  .dup-warning li{margin:3px 0}
+  .dup-warning .dup-remind{font-weight:800}
+  .template-info .dup-warning{background:var(--danger-soft)}
+
+  /* ---------- Legger Nilai ---------- */
+  .legger-panel{border:2px solid var(--accent)}
+  .legger-class{margin-top:20px}
+  .legger-class-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .legger-class-head h3{font-size:18px;font-weight:800}
+  .legger-meta{color:var(--muted);font-size:13.5px;line-height:1.55}
+  .legger-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .legger-summary .chip2{background:var(--surface2);border:1px solid var(--border);
+    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .legger-summary .chip2 b{color:var(--primary)}
+  .legger-note{margin-top:11px;font-size:13.5px;line-height:1.6;background:var(--surface2);
+    border:1px solid var(--border);border-radius:11px;padding:11px 13px}
+  .legger-note.warn{background:var(--accent-soft);border-color:var(--accent)}
+  .legger-list{display:grid;gap:8px;margin-top:14px}
+  .legger-student{border:1px solid var(--border);border-radius:13px;background:var(--surface);
+    overflow:hidden}
+  .legger-student:nth-child(even){background:var(--surface2)}
+  .legger-student-head{appearance:none;width:100%;background:none;border:none;cursor:pointer;
+    display:flex;align-items:center;gap:12px;text-align:left;padding:10px 13px;min-height:56px;
+    color:inherit}
+  .legger-student-head:hover{background:var(--primary-soft)}
+  .legger-student-head:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+  .legger-rank{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:var(--primary);color:var(--on-primary);font-weight:800;font-size:16px}
+  .legger-student-main{flex:1 1 auto;min-width:0}
+  .legger-student-name{font-weight:800;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+  .legger-student-sub{color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+  .legger-student-sub b{color:var(--primary)}
+  .legger-open-label{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+    background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary);
+    border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800}
+  .legger-student-head .chev{width:15px;height:15px;flex:0 0 15px;transition:transform .2s}
+  .legger-student-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .legger-detail{border-top:1px solid var(--border);padding:12px 14px 14px}
+  .legger-idline{color:var(--muted);font-size:13px;line-height:1.55}
+  .legger-scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;
+    margin-top:11px}
+  .legger-score{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .legger-student:nth-child(even) .legger-score{background:var(--surface)}
+  .legger-score .sl{font-size:12px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+  .legger-score .sv{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px}
+  .legger-strong{margin-top:11px;font-size:13.5px;line-height:1.6}
+  .legger-strong b{color:var(--primary)}
+  .legger-catatan-label{display:block;margin-top:12px;font-size:13px;font-weight:800}
+  .dup-badge{display:inline-block;margin-top:5px;background:var(--danger-soft);color:var(--danger);
+    border:1px solid var(--danger);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px}
+  .catatan-input{width:100%;min-height:104px;margin-top:6px;background:var(--input);
+    border:1px solid var(--border);border-radius:10px;padding:9px 11px;font:inherit;
+    font-size:14px;line-height:1.55;resize:vertical}
+  .catatan-input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+  .legger-empty{margin-top:14px;border:1px dashed var(--border);border-radius:13px;
+    padding:16px;color:var(--muted);font-size:14px;line-height:1.6;text-align:center}
+  .legger-top-exports{margin-top:16px;border:2px solid var(--primary);border-radius:14px;
+    padding:13px 14px;background:var(--primary-soft)}
+  .legger-top-exports h3{font-size:15.5px;font-weight:800}
+  .legger-top-exports .desc{margin-top:4px}
+  .legger-top-exports .exports{margin-top:11px}
+  @media(max-width:760px){
+    .legger-rank{flex-basis:36px;width:36px;height:36px;font-size:15px}
+    .legger-open-label{padding:5px 9px}
+    .legger-scores{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .legger-student-head .chev{transition:none}
+  }
   @media print{
     .hero,.steps,.exports,.toolbar,.btnrow,.drop,#mappingPanel,.toast,
     #panelDownload,.theme-picker,.collapse-action{display:none!important}
     .collapse-body{display:block!important}
+    .legger-detail{display:block!important}
+    .legger-open-label{display:none!important}
     body{background:#fff}
     .panel{box-shadow:none;border:none}
   }
@@ -633,6 +722,86 @@
         <span class="fmt">Unduh PDF</span><small>.pdf · terpisah per sheet</small></button>
     </div>
     <p class="download-note" id="downloadNote" role="status"></p>
+  </section>
+
+  <!-- Legger Nilai: peringkat & catatan wali kelas dari nilai final -->
+  <section class="panel legger-panel" id="panelLegger" aria-labelledby="h-legger">
+    <h2 id="h-legger">Legger Nilai — Peringkat &amp; Catatan Wali Kelas
+      <span class="badge real">Nilai final tidak diubah</span></h2>
+    <p class="desc">Upload file <b>Legger Nilai</b> yang sudah terisi nilai final (mis. unduhan dari RDM,
+      format <b>.xlsx, .xls, .csv</b>). Aplikasi <b>tidak mengkatrol ulang</b> nilai legger; aplikasi hanya
+      menghitung <b>Jumlah, Rata-rata, Peringkat per kelas</b>, mata pelajaran terkuat &amp; terlemah tiap anak,
+      lalu menuliskan draf <b>Catatan Wali Kelas</b> yang bisa Anda edit sebelum diunduh —
+      catatan itu <b>tidak menyebutkan peringkat</b> siswa. Upload <b>legger asli</b> yang berisi
+      nilai per mata pelajaran, bukan file hasil unduhan ringkas berperingkat.
+      Header dua baris dengan grup mapel (mis. PAI dan Mulok) dikenali. Kolom submapel yang masih
+      kosong total (gurunya belum mengisi) tidak dihitung pada upload kali ini saja — begitu file
+      berikutnya kolom itu terisi, mapel tersebut otomatis ikut dihitung. Kolom Jumlah/Rata-rata/Ranking
+      lama dihitung ulang, dan anak yang mapelnya belum lengkap diberi penanda jumlah mapel terisi. Setiap sheet dianggap satu kelas,
+      atau dikelompokkan menurut kolom Kelas bila ada. File diproses di perangkat ini dan tidak mengganggu
+      file nilai katrol yang terkunci.</p>
+    <div class="drop" id="leggerDrop" role="button" tabindex="0" aria-label="Upload file Legger Nilai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+      </svg>
+      <div class="big">Tarik file Legger ke sini, atau ketuk untuk memilih</div>
+      <p>Contoh: LEGGER_NILAI_KELAS_VI.A.xlsx dari RDM — judul, madrasah, semester, dan tahun ajaran
+         ikut terbaca untuk hasil unduhan.</p>
+    </div>
+    <input type="file" id="leggerInput" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+    <div class="btnrow">
+      <button class="btn" id="btnUploadLegger" type="button">Pilih File Legger</button>
+      <button class="btn ghost" id="btnSampleLegger" type="button">Muat Contoh Legger</button>
+      <button class="btn ghost danger" id="btnClearLegger" type="button" hidden>Hapus Legger</button>
+    </div>
+    <div class="fileinfo" id="leggerInfo" role="status"></div>
+    <div class="toolbar" id="leggerToolbar" hidden>
+      <label class="f grow">Cari nama siswa
+        <input type="search" id="leggerSearch" placeholder="Ketik nama…">
+      </label>
+      <label class="f">Kelas
+        <select id="leggerFilterClass"><option value="">Semua kelas</option></select>
+      </label>
+      <label class="f">Urutkan tampilan
+        <select id="leggerSort">
+          <option value="rank" selected>Peringkat</option>
+          <option value="nama">Nama A–Z</option>
+          <option value="asli">Urutan file asli</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="btnRegenCatatan" type="button">Buat Ulang Catatan Otomatis</button>
+      <button class="btn ghost" id="btnLeggerExpandAll" type="button">Buka Semua Kartu</button>
+      <button class="btn ghost" id="btnLeggerCollapseAll" type="button">Tutup Semua Kartu</button>
+    </div>
+    <div class="legger-top-exports" id="leggerTopExports" hidden>
+      <h3>Unduh hasil legger</h3>
+      <p class="desc">Tombol unduh ditaruh di sini juga supaya tidak perlu scroll jauh ke bawah.
+        Daftar siswa di bawah tampil <b>ringkas</b> (peringkat, nama, jumlah, rata-rata) —
+        ketuk kartu siswa untuk membuka nilai per mapel dan Catatan Wali Kelasnya.
+        File unduhan juga <b>ringkas 8 kolom</b>: Nama, NIS, NISN, Peringkat, Nilai Rata-rata,
+        Mapel Terkuat, Mapel Terlemah, Catatan — tanpa kolom nilai per mapel, urut peringkat,
+        dan kolom Nama terkunci saat digeser.</p>
+      <div class="exports">
+        <button class="btn" id="btnLeggerExcelTop" type="button" disabled>
+          <span class="fmt">Unduh Excel Legger</span><small>.xlsx · satu sheet per kelas, siap cetak</small></button>
+        <button class="btn amber" id="btnLeggerPdfTop" type="button" disabled>
+          <span class="fmt">Unduh PDF Legger</span><small>.pdf · terpisah per kelas</small></button>
+      </div>
+    </div>
+    <div id="leggerResult">
+      <div class="legger-empty">Belum ada legger yang dimuat. Upload file Legger Nilai Anda,
+        atau ketuk <b>Muat Contoh Legger</b> untuk melihat cara kerja peringkat dan Catatan Wali Kelasnya.</div>
+    </div>
+    <div class="exports">
+      <button class="btn" id="btnLeggerExcel" type="button" disabled>
+        <span class="fmt">Unduh Excel Legger</span><small>.xlsx · satu sheet per kelas, siap cetak</small></button>
+      <button class="btn amber" id="btnLeggerPdf" type="button" disabled>
+        <span class="fmt">Unduh PDF Legger</span><small>.pdf · terpisah per kelas</small></button>
+    </div>
+    <p class="download-note" id="leggerDownloadNote" role="status">
+      Unduhan legger ringkas 8 kolom: Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat,
+      Mapel Terlemah, dan Catatan — tanpa kolom nilai per mapel. Barisnya urut menurut peringkat,
+      dan kolom Nama terkunci saat tabel digeser ke kanan.</p>
   </section>
 
   <!-- Fairness -->
@@ -1052,7 +1221,9 @@ function renderInsights(c){
        tiap baris tetap diperlakukan sebagai siswa yang berbeda. */
     add("", "i", "Ada nama yang sama: <b>" + esc(dup.slice(0, 3).join(", ")) + "</b>" +
       (dup.length > 3 ? " dan lainnya" : "") +
-      ". Itu wajar dan bukan data ganda — masing-masing tetap dihitung sebagai siswa yang berbeda.");
+      ". Itu wajar dan bukan data ganda — masing-masing tetap dihitung sebagai siswa yang berbeda. " +
+      "Bila nanti mengisi template, periksa NIS/NISN mereka di template: tanpa ID yang cocok, " +
+      "pencocokan nama yang sama dilakukan berdasarkan urutan baris dan akan diberi peringatan khusus.");
   }
   $("insights").innerHTML = out.slice(0, 8).map(insHtml).join("");
   function insHtml(i){
@@ -2868,6 +3039,115 @@ function matchRoster(templateRows, sourceRows){
     ambiguous: ambiguous
   };
 }
+/* Peringatan nama sama: siswa bernama identik yang dicocokkan hanya
+   berdasarkan urutan baris (tidak ada ID Siswa/NISN/NIS yang cocok).
+   Nama yang sama BUKAN data ganda — mereka anak yang berbeda dan tidak
+   pernah digabung atau dihapus; peringatan ini agar wali kelas memeriksa
+   NIS/NISN di template supaya nilai tidak tertukar diam-diam. */
+function duplicateNameWarnings(templateRows, sourceRows, match, valueTextOf){
+  var groups = {}, order = [];
+  (templateRows || []).forEach(function(row){
+    var key = normalizePersonName(row.name);
+    if(!key) return;
+    if(!groups[key]){ groups[key] = []; order.push(key); }
+    groups[key].push(row);
+  });
+  var warnings = [];
+  order.forEach(function(key){
+    var rows = groups[key];
+    if(rows.length < 2) return;
+    var byOrder = rows.filter(function(row){
+      return (row.rowIdx in match.assignments) &&
+        match.matchTypes[row.rowIdx] === "nama";
+    });
+    if(!byOrder.length) return; /* cocok via ID/NISN/NIS: aman, tidak perlu peringatan */
+    warnings.push({
+      name: rows[0].name,
+      count: rows.length,
+      entries: rows.map(function(row, i){
+        var sourceIdx = match.assignments[row.rowIdx];
+        var source = sourceIdx == null ? null : sourceRows[sourceIdx];
+        return {
+          urutan: i + 1,
+          templateNis: row.nis || "", templateNisn: row.nisn || "",
+          templateStudentId: row.studentId || "",
+          sourceName: source ? source.name : "",
+          sourceNis: source ? (source.nis || "") : "",
+          sourceNisn: source ? (source.nisn || "") : "",
+          matchedBy: match.matchTypes[row.rowIdx] || "",
+          valueText: source && valueTextOf ? valueTextOf(source) : ""
+        };
+      })
+    });
+  });
+  return warnings;
+}
+function duplicateSourceWarnings(sourceRows, valueTextOf){
+  var groups = {}, order = [];
+  (sourceRows || []).forEach(function(r, i){
+    var key = normalizePersonName(r.name);
+    if(!key) return;
+    if(!groups[key]){ groups[key] = []; order.push(key); }
+    groups[key].push(i);
+  });
+  return order.filter(function(key){ return groups[key].length > 1; })
+    .map(function(key){
+      var idxs = groups[key];
+      return {
+        name: sourceRows[idxs[0]].name, count: idxs.length,
+        entries: idxs.map(function(sourceIdx, i){
+          var source = sourceRows[sourceIdx];
+          return {
+            urutan: i + 1, templateNis: "", templateNisn: "",
+            templateStudentId: "", sourceName: source.name,
+            sourceNis: source.nis || "", sourceNisn: source.nisn || "",
+            matchedBy: "urutan",
+            valueText: valueTextOf ? valueTextOf(source) : ""
+          };
+        })
+      };
+    });
+}
+function duplicateWarningHtml(warnings, subjectLabel){
+  if(!warnings || !warnings.length) return "";
+  return warnings.map(function(w){
+    return '<div class="dup-warning" role="alert">' +
+      "<h4>Peringatan nama sama — periksa sebelum mengunduh</h4>" +
+      "Ada <b>" + w.count + " siswa bernama persis sama: " + esc(w.name) + "</b>" +
+      (subjectLabel ? " (" + esc(subjectLabel) + ")" : "") +
+      ". Mereka adalah anak yang berbeda, bukan data ganda, dan tidak digabung. " +
+      "Karena file nilai tidak mempunyai ID Siswa/NISN/NIS yang cocok untuk nama ini, " +
+      "pencocokannya dilakukan <b>berdasarkan urutan baris</b>:" +
+      "<ul>" + w.entries.map(function(e){
+        var idTemplate = [
+          e.templateStudentId ? "ID Siswa " + e.templateStudentId : "",
+          e.templateNis ? "NIS " + e.templateNis : "",
+          e.templateNisn ? "NISN " + e.templateNisn : ""
+        ].filter(Boolean).join(" · ");
+        return "<li>Urutan ke-" + e.urutan + " di template" +
+          (idTemplate ? " (" + esc(idTemplate) + ")" : "") +
+          " akan menerima " + esc(e.valueText || "nilai dari baris sumber urutan yang sama") +
+          (e.matchedBy && e.matchedBy !== "nama"
+            ? " (baris ini cocok via " + esc(e.matchedBy) + ")" : "") + ".</li>";
+      }).join("") + "</ul>" +
+      '<span class="dup-remind">Periksa NIS/NISN kedua siswa ini di template dan pastikan ' +
+      "urutannya sama dengan urutan di file nilai. Bila urutannya terbalik, nilai mereka akan " +
+      "tertukar diam-diam.</span></div>";
+  }).join("");
+}
+function rdmValueText(subjectIdx){
+  return function(source){
+    var asli = source.scores ? source.scores[subjectIdx] : null;
+    var kat = source.kat ? source.kat[subjectIdx] : null;
+    var integer = kat == null ? null :
+      Math.max(0, Math.min(100, Math.round(kat)));
+    return "nilai asli " + (asli == null ? "–" : fmt2(asli)) +
+      " → nilai katrol " + (kat == null ? "–" : fmt2(kat)) +
+      (integer != null && Math.abs(integer - kat) > 1e-9
+        ? " (masuk RDM sebagai bilangan bulat " + integer + ")"
+        : (integer != null ? " (masuk RDM sebagai " + integer + ")" : ""));
+  };
+}
 function rdmTargetFor(info){
   if(!info || !info.rdm) return null;
   var rows = computed && computed.rows ? computed.rows : [];
@@ -3179,6 +3459,7 @@ function buildTemplateOutput(group){
       students: group.rows.length, filled: 0, mode: "",
       insertedRows: 0, unmatchedStudents: [], unmatchedTemplateNames: [],
       clearedRows: 0, ambiguousNames: [], matchTypeCounts: {}, rdm: false,
+      duplicateWarnings: [],
       subjectsFilled: [], subjectsMissing: [], templateSubjectsUnused: []
     };
     var rankKatSheet = groupRankMap(group.rows, "avgKat");
@@ -3221,6 +3502,10 @@ function buildTemplateOutput(group){
       report.students = map.roster.length;
       report.sourceStudents = group.rows.length;
       var rdmMatch = matchRoster(map.roster, group.rows);
+      report.duplicateWarnings = duplicateNameWarnings(
+        map.roster, group.rows, rdmMatch, rdmValueText(rdmSubjectIdx));
+      report.duplicateSubjectLabel = "kelas " + group.label + " · " +
+        state.subjects[rdmSubjectIdx];
       report.unmatchedTemplateNames = rdmMatch.unmatchedTemplate.map(function(r){ return r.name; });
       report.unmatchedStudents = rdmMatch.unmatchedSource.map(function(r){ return r.name; });
       report.ambiguousNames = rdmMatch.ambiguous;
@@ -3250,6 +3535,12 @@ function buildTemplateOutput(group){
       });
     } else if(map.type === "placeholder"){
       report.mode = "placeholder";
+      report.duplicateWarnings = duplicateSourceWarnings(group.rows, function(source){
+        return "nilai rata-rata asli " + fmt2(source.avgAsli) +
+          " → rata-rata katrol " + fmt2(source.avgKat);
+      });
+      report.duplicateSubjectLabel = "sheet/kelas " + group.label +
+        " · pengisian berurutan";
       var proto = map.prototypeRow;
       var protoStatic = [];
       var protoSeg = getModelRow(model, proto);
@@ -3402,11 +3693,29 @@ function buildTemplateOutput(group){
       var matchedCount = rosterMatch.matchedCount;
       var nameMode = namedCount > 0 && matchedCount >= Math.ceil(namedCount / 2);
       report.mode = nameMode ? "nama" : "urutan";
-      report.ambiguousNames = rosterMatch.ambiguous;
-      Object.keys(rosterMatch.matchTypes).forEach(function(rowIdx){
-        var type = rosterMatch.matchTypes[rowIdx];
-        report.matchTypeCounts[type] = (report.matchTypeCounts[type] || 0) + 1;
-      });
+      if(nameMode){
+        report.duplicateWarnings = duplicateNameWarnings(
+          templateRows, group.rows, rosterMatch, function(source){
+            var parts = assigned.map(function(a){
+              var asli = source.scores ? source.scores[a.subjectIdx] : null;
+              var kat = source.kat ? source.kat[a.subjectIdx] : null;
+              return state.subjects[a.subjectIdx] + " asli " +
+                (asli == null ? "–" : fmt2(asli)) + " → katrol " +
+                (kat == null ? "–" : fmt2(kat));
+            });
+            return "nilai " + parts.join("; ");
+          });
+        report.duplicateSubjectLabel = "sheet/kelas " + group.label;
+      } else {
+        /* template tanpa nama yang cocok: pengisian murni urutan baris,
+           nama sumber yang identik tetap perlu diperingatkan */
+        report.duplicateWarnings = duplicateSourceWarnings(group.rows, function(source){
+          return "nilai rata-rata asli " + fmt2(source.avgAsli) +
+            " → rata-rata katrol " + fmt2(source.avgKat);
+        });
+        report.duplicateSubjectLabel = "sheet/kelas " + group.label +
+          " · pengisian berurutan";
+      }
 
       var assignments = [], clearRows = [];
       if(nameMode){
@@ -3709,6 +4018,10 @@ function updateTemplateUI(){
           ? "<br><b>Ada di file nilai tetapi tidak ada di template RDM</b> (tidak disisipkan): " +
             esc(match.unmatchedSource.map(function(r){ return r.name; }).join(", ")) + "."
           : "") +
+        duplicateWarningHtml(
+          duplicateNameWarnings(t.info.roster || [], target.group.rows, match,
+            rdmValueText(target.subjectIdx)),
+          "kelas " + target.group.label + " · " + state.subjects[target.subjectIdx]) +
         "<br>Tekan <b>Unduh dari Template</b> untuk satu file RDM terisi. " +
         "Setelah itu template RDM kelas/mapel lain bisa langsung diunggah; file nilai tetap terkunci.";
     }
@@ -3865,7 +4178,11 @@ function exportFromTemplate(){
         return "<li><b>" + esc(o.filename) + "</b> — " + r.filled + "/" + r.students +
           " siswa terisi (" + (modeLabel[r.mode] || r.mode) + ")" +
           (notes.length ? "; " + esc(notes.join("; ")) : "") + ".</li>";
-      }).join("") + "</ul>";
+      }).join("") + "</ul>" +
+      outputs.map(function(o){
+        return duplicateWarningHtml(o.report.duplicateWarnings,
+          o.report.duplicateSubjectLabel || o.filename);
+      }).join("");
     toast(isRdm
       ? "Template RDM " + state.template.info.classSubjectText +
         " terisi nilai katrol bilangan bulat dan diunduh. File nilai tetap terkunci untuk template berikutnya."
@@ -4342,5 +4659,1385 @@ document.querySelectorAll("[data-theme-btn]").forEach(function(btn){
 /* ---------------- init ---------------- */
 loadSample();
 </script>
+<script>
+"use strict";
+/* ============================================================
+   Legger Nilai: peringkat & Catatan Wali Kelas dari nilai FINAL.
+   Nilai legger tidak pernah diubah atau dikatrol ulang. Aplikasi
+   hanya menghitung Jumlah, Rata-rata (dibagi banyaknya nilai yang
+   terisi per anak), Peringkat per kelas, mapel terkuat/terlemah,
+   dan draf Catatan Wali Kelas yang bisa diedit.
+   Kolom submapel yang kosong total pada file ini (mis. gurunya
+   belum mengisi) tidak dihitung untuk upload kali ini saja; pada
+   file berikutnya begitu kolom itu terisi, kolom tersebut otomatis
+   ikut dihitung dan tampil di tabel serta unduhan.
+   ============================================================ */
+var leggerState = {fileName: "", classes: [], isSample: false, expanded: {}};
+var leggerStudentSeq = 0;
+
+function leggerNumText(n){
+  if(n == null || isNaN(n)) return "–";
+  return (Math.round(n * 100) / 100).toString().replace(".", ",");
+}
+function titleCaseName(name){
+  return String(name || "").trim().toLowerCase().split(/\s+/).map(function(w){
+    if(!w) return w;
+    return w.split("-").map(function(part){
+      return part ? part.charAt(0).toUpperCase() + part.slice(1) : part;
+    }).join("-");
+  }).join(" ");
+}
+function firstNameOf(name){
+  var tokens = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return "";
+  var first = tokens[0].replace(/\.$/, "");
+  if(first.length <= 2 && tokens.length > 1) first = tokens[1];
+  return titleCaseName(first);
+}
+var LEGGER_SUBJECT_PRETTY = {
+  "mtk": "Matematika", "bindo": "Bahasa Indonesia", "b.indo": "Bahasa Indonesia",
+  "bing": "Bahasa Inggris", "b.ingg": "Bahasa Inggris", "b.inggris": "Bahasa Inggris",
+  "ba": "Bahasa Arab", "ipas": "IPAS", "pjok": "PJOK", "pai": "PAI",
+  "pp": "PP", "sbp": "SBP", "sbdp": "SBdP", "pkn": "PKn", "ppkn": "PPKn"
+};
+function prettySubject(label){
+  var text = String(label || "").trim();
+  var parts = text.split("-");
+  if(parts.length === 2){
+    var group = LEGGER_SUBJECT_PRETTY[parts[0].trim().toLowerCase()] || parts[0].trim();
+    var sub = LEGGER_SUBJECT_PRETTY[parts[1].trim().toLowerCase()] || parts[1].trim();
+    return group + " (" + sub + ")";
+  }
+  return LEGGER_SUBJECT_PRETTY[text.toLowerCase()] || text;
+}
+
+/* Draf Catatan Wali Kelas: humble, ceria, simpel, penuh makna.
+   Kategori nada mengikuti peringkat 1-3, 4-10, 11 dst secara INTERNAL,
+   tetapi isi catatan TIDAK PERNAH menyebutkan peringkat maupun angka
+   rata-rata siswa (permintaan wali kelas). Beberapa varian dirotasi agar
+   siswa yang berdekatan tidak menerima kalimat yang sama. Sentuhan
+   personal hanya dari data anak (mapel terkuat/terlemah), tanpa
+   mengarang sifat anak. */
+var LEGGER_CATATAN = {
+  top: [
+    "Alhamdulillah, capaian belajar Ananda {nama} semester ini sangat menggembirakan. Kekuatan pada {terkuat} patut disyukuri. Semoga tetap rendah hati, rajin belajar, dan menjadi teladan yang baik bagi teman-temannya.",
+    "Selamat untuk Ananda {nama} atas hasil belajarnya yang membanggakan, terutama pada {terkuat}. Terus pertahankan semangat belajar dan jaga selalu sikap santun dalam keseharian.",
+    "Syukur alhamdulillah, Ananda {nama} menunjukkan hasil belajar yang sangat baik. Kekuatan pada {terkuat} menjadi modal yang baik untuk melangkah lebih jauh. Semoga ilmu yang diperoleh bermanfaat dan membawa keberkahan.",
+    "Ananda {nama} menutup semester ini dengan capaian yang menggembirakan, terutama pada {terkuat}. Tetaplah tekun, rendah hati, dan senang membantu teman dalam belajar.",
+    "Alhamdulillah, hasil belajar Ananda {nama} patut disyukuri. Nilai {terkuat} menjadi yang tertinggi di antara mata pelajarannya. Semoga capaian ini menjadi penyemangat untuk terus berprestasi dengan akhlak yang mulia."
+  ],
+  tengah: [
+    "Alhamdulillah, capaian belajar Ananda {nama} semester ini sudah baik. Kekuatan pada {terkuat} dapat terus dikembangkan. Dengan ketekunan, insyaallah hasilnya akan semakin meningkat.",
+    "Ananda {nama} menunjukkan hasil belajar yang baik pada semester ini, dengan capaian terbaik pada {terkuat}. Teruslah belajar dengan gembira dan jangan ragu bertanya bila ada pelajaran yang belum dipahami.",
+    "Selamat, Ananda {nama} telah belajar dengan baik semester ini. Kekuatan pada {terkuat} patut disyukuri dan dijaga. Semoga semakin percaya diri dan tekun dalam mengikuti pembelajaran berikutnya.",
+    "Hasil belajar Ananda {nama} semester ini menggembirakan, dengan capaian terbaik pada {terkuat}. Tetap semangat, karena usaha yang istiqamah akan membuahkan hasil yang lebih baik.",
+    "Ananda {nama} menunjukkan hasil yang baik dengan kekuatan pada {terkuat}. Semoga terus rajin berlatih, sambil perlahan meningkatkan {terlemah}, agar prestasinya semakin gemilang."
+  ],
+  bawah: [
+    "Ananda {nama} telah menyelesaikan semester ini dengan usaha yang patut dihargai. Capaian terbaiknya pada {terkuat} menjadi modal yang baik untuk terus berkembang. Dengan bimbingan dan latihan yang rutin, insyaallah hasil belajarnya akan semakin meningkat.",
+    "Setiap anak memiliki proses belajarnya masing-masing, dan Ananda {nama} menunjukkan kekuatan pada {terkuat}. Teruslah bersemangat dan berlatih sedikit demi sedikit, terutama pada {terlemah}, agar hasilnya semakin baik.",
+    "Alhamdulillah, Ananda {nama} telah menyelesaikan semester ini dengan baik. Nilai {terkuat} menjadi capaian terbaiknya. Semoga semakin tekun, percaya diri, dan gembira dalam belajar.",
+    "Hasil belajar Ananda {nama} semester ini menjadi pijakan untuk melangkah lebih baik. Kekuatan pada {terkuat} dapat menjadi penyemangat, sementara latihan pada {terlemah} akan membantu meningkatkan hasil berikutnya.",
+    "Ananda {nama} menunjukkan capaian terbaik pada {terkuat}. Jangan berkecil hati, teruslah berusaha dan berdoa; setiap usaha yang sungguh-sungguh akan membuahkan hasil."
+  ]
+};
+function leggerCategory(rank){
+  if(rank == null) return "bawah";
+  if(rank <= 3) return "top";
+  if(rank <= 10) return "tengah";
+  return "bawah";
+}
+function makeLeggerCatatan(student, className, variantIndex){
+  var nama = firstNameOf(student.name) || titleCaseName(student.name);
+  if(student.rata == null || !student.filledCount){
+    return "Nilai Ananda " + nama + " pada semester ini belum lengkap terisi. " +
+      "Mohon dibimbing untuk melengkapi pembelajaran dan penilaian yang tertinggal, " +
+      "semoga Ananda tetap semangat belajar.";
+  }
+  var variants = LEGGER_CATATAN[leggerCategory(student.rank)];
+  var template = variants[Math.abs(variantIndex || 0) % variants.length];
+  var terkuat = student.strong && student.strong.length
+    ? prettySubject(student.strong[0].label) : "mata pelajaran terbaiknya";
+  var terlemah = student.weak && student.weak.length
+    ? prettySubject(student.weak[0].label) : "mata pelajaran lainnya";
+  /* peringkat hanya memilih kategori nada di atas; angka peringkat dan
+     rata-rata sengaja tidak pernah ditulis ke dalam catatan */
+  return template
+    .replace(/\{nama\}/g, nama)
+    .replace(/\{terkuat\}/g, terkuat)
+    .replace(/\{terlemah\}/g, terlemah);
+}
+
+/* ---------- membaca struktur legger (header 1 atau 2 baris) ---------- */
+function leggerCleanSubject(label){
+  var text = String(label || "").trim().replace(/\s+/g, " ");
+  var role = "plain";
+  var m = text.match(/^(.*?)[\s\-–—(]+(asli|awal|katrol|final|akhir)\)?$/i);
+  if(m && m[1].trim()){
+    text = m[1].trim();
+    role = /asli|awal/i.test(m[2]) ? "asli" : "final";
+  }
+  text = text.replace(/^nilai\s+/i, "").trim() || text;
+  /* Label mapel harus bersih: tempelan angka nilai/ID di belakang tanda
+     hubung dibuang ("PP-97" -> "PP", "PAI-AA-95" -> "PAI-AA",
+     "BIndo-99" -> "BIndo"), supaya Mapel Terkuat/Terlemah tampil sebagai
+     "PP (97)", bukan "PP-97 (97)". Submapel teks tetap utuh. */
+  var stripped = text.replace(/[-–—]\s*\d+(?:[.,]\d+)?\s*$/, "").trim();
+  if(stripped && /[A-Za-z]/.test(stripped)) text = stripped;
+  return {name: text, role: role};
+}
+function leggerIsDerivedHeader(low){
+  /* toleran terhadap tempelan nilai ("Jumlah-950", "Peringkat-1"):
+     kolom turunan tidak pernah dihitung sebagai mata pelajaran */
+  return /^(jumlah|total)\b/.test(low) || /total nilai/.test(low) ||
+    /rata[-\s]?rata|average|\bavg\b/.test(low) ||
+    /^(peringkat|ranking|rank)\b/.test(low) ||
+    /predikat|ketuntasan|kenaikan|selisih|persentase|terrendah|tertinggi/.test(low) ||
+    /^status\b/.test(low);
+}
+function combineLeggerHeaders(top, bottom){
+  var width = Math.max((top || []).length, (bottom || []).length);
+  var labels = [], group = "";
+  function generic(t){
+    return /^(nilai|mata pelajaran|mapel|pelajaran|hasil)$/i.test(t);
+  }
+  for(var c = 0; c < width; c++){
+    var t = cellText((top || [])[c]), b = cellText((bottom || [])[c]);
+    /* sel angka di baris bawah adalah nilai siswa, bukan sub-header:
+       jangan ditempelkan ke label ("PP" + 97 bukan "PP-97") */
+    if(b && isNumericCell(b)) b = "";
+    if(t && b && t.toLowerCase() !== b.toLowerCase()){
+      if(generic(b)){ labels[c] = t; group = ""; }
+      else if(generic(t)){ labels[c] = b; group = ""; }
+      else { labels[c] = t + "-" + b; group = t; }
+    } else if(!t && b){
+      labels[c] = group ? group + "-" + b : b;
+    } else if(t && !b){
+      labels[c] = t; group = "";
+    } else {
+      labels[c] = "";
+    }
+  }
+  return labels;
+}
+function leggerMetadata(grid, headerRow){
+  var meta = {title: "", kelas: "", semester: "", madrasah: "", tahunAjaran: ""};
+  var limit = Math.min(grid.length, Math.max((headerRow || 0), 10));
+  function valueAfter(r, c, text){
+    var colon = text.indexOf(":");
+    if(colon >= 0 && text.slice(colon + 1).trim())
+      return text.slice(colon + 1).split("|")[0].trim();
+    var row = grid[r] || [];
+    for(var k = c + 1; k < Math.min(row.length, c + 5); k++){
+      var v = cellText(row[k]);
+      if(!v) continue;
+      if(/:\s*$/.test(v)) return "";
+      return v.split("|")[0].trim();
+    }
+    return "";
+  }
+  /* Nilai meta bisa tergabung dalam satu sel berpemisah "|", mis.
+     "Kelas: VI.A | Semester: Ganjil | Tahun Ajaran: 2026/2027" pada file
+     hasil unduhan yang diupload ulang: ambil tiap bagian secara terpisah
+     agar nama kelas tidak ikut memanjang. */
+  function inlineValue(text, labelRe){
+    var m = text.match(labelRe);
+    return m && m[1] ? m[1].split("|")[0].trim() : "";
+  }
+  for(var r = 0; r < limit; r++){
+    var row = grid[r] || [];
+    for(var c = 0; c < row.length; c++){
+      var text = cellText(row[c]);
+      if(!text) continue;
+      var low = text.toLowerCase();
+      if(!meta.title && /legger/.test(low)) meta.title = text;
+      if(!meta.kelas){
+        meta.kelas = inlineValue(text, /(?:^|\|)\s*kelas\s*:\s*([^|]+)/i) ||
+          (/^kelas\s*:/.test(low) ? valueAfter(r, c, text) : "");
+      }
+      if(!meta.semester){
+        meta.semester = inlineValue(text, /(?:^|\|)\s*semester\s*:\s*([^|]+)/i) ||
+          (/^semester\s*:/.test(low) ? valueAfter(r, c, text) : "");
+      }
+      if(!meta.madrasah &&
+         /^(madrasah|sekolah|nama madrasah|nama sekolah)\s*:/.test(low))
+        meta.madrasah = valueAfter(r, c, text);
+      if(!meta.tahunAjaran){
+        meta.tahunAjaran =
+          inlineValue(text, /(?:^|\|)\s*tahun (?:ajaran|pelajaran)\s*:\s*([^|]+)/i) ||
+          (/^(tahun ajaran|tahun pelajaran|tapel)\s*:/.test(low)
+            ? valueAfter(r, c, text) : "");
+      }
+    }
+  }
+  return meta;
+}
+function leggerNamedRows(grid, dataStart, nameCol){
+  var rows = [];
+  for(var r = dataStart; r < grid.length; r++){
+    var row = grid[r] || [];
+    var name = nameCol >= 0 ? cellText(row[nameCol]) : "";
+    if(!name || isNumericCell(name)) continue;
+    var low = name.toLowerCase();
+    if(low === "nama" || low === "nama siswa" || low === "nama peserta didik") continue;
+    if(/^(rata-rata|rata rata|average|total|jumlah|keterangan|catatan|mengetahui|kepala|wali kelas|guru|disetujui|nip|tanda tangan)\b/.test(low))
+      continue;
+    rows.push(r);
+  }
+  return rows;
+}
+function evaluateLeggerHeaders(grid, headers, headerRow, dataStart, isPair){
+  var map = {
+    headerRow: headerRow, dataStart: dataStart, isPair: !!isPair,
+    noCol: -1, nisCol: -1, nisnCol: -1, studentIdCol: -1, nameCol: -1,
+    jkCol: -1, classCol: -1, catatanCol: -1,
+    subjectCandidates: [], derivedIgnored: [], score: 0
+  };
+  /* Baris yang isinya kebanyakan angka / kalimat panjang adalah baris
+     DATA siswa, bukan header: jangan pernah dikonsumsi sebagai header,
+     supaya siswa pertama tidak hilang dan nilainya tidak menempel jadi
+     label mapel ("PP-97", "No-4", dsb). */
+  var numericHeaders = 0, longHeaders = 0;
+  headers.forEach(function(raw){
+    var h = cellText(raw);
+    if(!h) return;
+    if(isNumericCell(h)) numericHeaders++;
+    if(h.length > 90) longHeaders++;
+  });
+  if(numericHeaders >= 3 || longHeaders >= 1) return null;
+  headers.forEach(function(raw, col){
+    var h = cellText(raw);
+    if(!h) return;
+    var low = h.toLowerCase();
+    /* Kolom identitas & turunan dikenali dari kata pertamanya, toleran
+       terhadap tempelan nilai di belakangnya ("NIS-210004", "No-4",
+       "Nama-AISYAH ...", "JK-P", "Jumlah-950"). Kolom-kolom ini TIDAK
+       PERNAH menjadi mata pelajaran, termasuk bila kolomnya ganda. */
+    if(/^id\s+(siswa|peserta didik)\b/.test(low) || low === "student id"){
+      if(map.studentIdCol < 0) map.studentIdCol = col;
+      return;
+    }
+    if(/^nisn\b/.test(low) || /nomor induk siswa nasional/.test(low)){
+      if(map.nisnCol < 0) map.nisnCol = col;
+      return;
+    }
+    if(/^nis\b/.test(low) || /nomor induk siswa/.test(low) ||
+       /^no\.?\s*induk\b/.test(low)){
+      if(map.nisCol < 0) map.nisCol = col;
+      return;
+    }
+    if(/^nama\b/.test(low) && h.length <= 60 &&
+       !/mapel|mata pelajaran|sekolah|madrasah|guru|kepala|wali/.test(low)){
+      if(map.nameCol < 0) map.nameCol = col;
+      return;
+    }
+    if(/^(jk|l\/p|jenis kelamin|gender)\b/.test(low)){
+      if(map.jkCol < 0) map.jkCol = col;
+      return;
+    }
+    if(/^(kelas|rombel)\b/.test(low) && !/wali/.test(low) && low.indexOf("/") < 0){
+      if(map.classCol < 0) map.classCol = col;
+      return;
+    }
+    if(/^(no|nomor|absen)\b/.test(low) || /^no\.?\s*absen\b/.test(low)){
+      if(map.noCol < 0) map.noCol = col;
+      return;
+    }
+    if(/^(catatan|deskripsi)\b/.test(low) || /catatan wali/.test(low)){
+      if(map.catatanCol < 0) map.catatanCol = col;
+      return;
+    }
+    if(/^(mapel terkuat|mapel terlemah|mata pelajaran terkuat|mata pelajaran terlemah)\b/.test(low)){
+      map.derivedIgnored.push(h); return;
+    }
+    if(/^(semester|tahun ajaran|tahun pelajaran|madrasah|sekolah)\b/.test(low)) return;
+    if(leggerIsDerivedHeader(low)){
+      map.derivedIgnored.push(h); return;
+    }
+    map.subjectCandidates.push({col: col, header: h});
+  });
+  if(map.nameCol < 0 || !map.subjectCandidates.length) return null;
+  var namedRows = leggerNamedRows(grid, dataStart, map.nameCol);
+  if(!namedRows.length) return null;
+  map.namedRows = namedRows;
+  var subjects = [], emptySubjects = [], ignoredOther = [];
+  map.subjectCandidates.forEach(function(cand){
+    var filled = 0, nonEmpty = 0, validFilled = 0;
+    namedRows.forEach(function(r){
+      var v = (grid[r] || [])[cand.col];
+      if(cellText(v) !== ""){
+        nonEmpty++;
+        var n = parseNum(v);
+        if(n != null){
+          filled++;
+          if(validScore(n) != null) validFilled++;
+        }
+      }
+    });
+    var clean = leggerCleanSubject(cand.header);
+    var item = {col: cand.col, header: cand.header, label: clean.name,
+                role: clean.role, filled: filled};
+    /* Mapel sungguhan berisi nilai 0-100. Kolom yang angkanya kebanyakan
+       di luar rentang itu (NIS, Jumlah, ID) bukan mata pelajaran. */
+    if(filled > 0 && filled / Math.max(1, nonEmpty) >= 0.6 &&
+       validFilled / filled >= 0.6) subjects.push(item);
+    else if(nonEmpty === 0) emptySubjects.push(item);
+    else ignoredOther.push(cand.header);
+  });
+  /* mapel sama dua kolom (Asli & Katrol/Final): pakai yang final */
+  var byKey = {}, deduped = [];
+  subjects.forEach(function(item){
+    var key = canonicalSubject(item.label);
+    var rank = item.role === "final" ? 3 : (item.role === "plain" ? 2 : 1);
+    if(!(key in byKey)){
+      byKey[key] = {item: item, rank: rank, index: deduped.length};
+      deduped.push(item);
+    } else if(rank > byKey[key].rank){
+      map.derivedIgnored.push(byKey[key].item.header);
+      deduped[byKey[key].index] = item;
+      byKey[key] = {item: item, rank: rank, index: byKey[key].index};
+    } else {
+      map.derivedIgnored.push(item.header);
+    }
+  });
+  if(!deduped.length) return null;
+  map.subjects = deduped;
+  map.emptySubjects = emptySubjects;
+  map.ignoredOther = ignoredOther;
+  /* Skor menghargai banyaknya siswa yang terbaca dan lengkapnya kolom
+     identitas (No/NIS/NISN/JK), bukan sekadar banyaknya kolom angka,
+     agar kandidat header yang menelan baris siswa tidak menang. */
+  map.score = deduped.length * 10 + namedRows.length * 3 +
+    [map.noCol, map.nisCol, map.nisnCol, map.jkCol, map.classCol]
+      .filter(function(c){ return c >= 0; }).length * 6 +
+    (map.nisCol >= 0 ? 4 : 0) + (map.nisnCol >= 0 ? 2 : 0) -
+    ignoredOther.length * 2 - (isPair ? 2 : 0);
+  return map;
+}
+var LEGGER_GENERIC_SHEET = /^(sheet\s*\d*|data|legger|nilai|rekap|lembar\s*\d*|worksheet|petunjuk)$/i;
+/* Header dua baris yang sah: baris atas berisi No/NIS/NISN/Nama/JK + nama
+   mapel/grup, baris bawah HANYA berisi submapel teks (QH/AA/FIK/SKI/
+   BJ/NU) atau kosong. Bila baris bawah berisi nama siswa, jenis kelamin,
+   banyak angka nilai, atau kalimat catatan, baris itu adalah DATA siswa
+   pertama — tidak boleh dikonsumsi sebagai sub-header, karena siswa itu
+   akan hilang dan nilainya menempel menjadi label mapel. */
+function leggerPairHeaderPlausible(top, bottom){
+  top = top || []; bottom = bottom || [];
+  var numeric = 0, textCells = 0, longText = 0;
+  bottom.forEach(function(v){
+    var t = cellText(v);
+    if(!t) return;
+    if(isNumericCell(t)) numeric++;
+    else {
+      textCells++;
+      if(t.length > 42) longText++;
+    }
+  });
+  if(textCells < 2) return false;
+  if(numeric >= 2 || longText >= 1) return false;
+  for(var c = 0; c < Math.max(top.length, bottom.length); c++){
+    var t = cellText(top[c]).toLowerCase();
+    var b = cellText(bottom[c]);
+    if(!b) continue;
+    /* di bawah kolom Nama harus kosong / label header, bukan nama anak */
+    if(/^nama\b/.test(t) && !/^(nama|siswa|peserta)/i.test(b)) return false;
+    /* di bawah kolom JK tidak boleh ada L/P milik siswa */
+    if(/^(jk|l\/p|jenis kelamin|gender)\b/.test(t) &&
+       /^(l|p|laki-laki|perempuan)$/i.test(b)) return false;
+    /* di bawah kolom NIS/NISN/No tidak boleh ada nomor milik siswa */
+    if(/^(nis|nisn|no|nomor)\b/.test(t) && isNumericCell(b)) return false;
+  }
+  return true;
+}
+/* File hasil unduhan ringkas berperingkat (8 kolom: Nama, NIS, NISN,
+   Peringkat, Nilai Rata-rata, Mapel Terkuat, Mapel Terlemah, Catatan)
+   tidak berisi nilai per mata pelajaran, jadi tidak bisa dihitung ulang.
+   Kenali bentuknya agar pengguna diberi pesan yang jelas, bukan hasil
+   yang mengacaukan. */
+function leggerLooksLikeRankedOutput(grid){
+  var limit = Math.min(grid.length, 25);
+  for(var r = 0; r < limit; r++){
+    var cells = (grid[r] || []).map(function(v){
+      return cellText(v).toLowerCase();
+    }).filter(Boolean);
+    if(cells.length < 5) continue;
+    var has = function(re){
+      return cells.some(function(c){ return re.test(c); });
+    };
+    if(has(/^nama\b/) && has(/^peringkat\b/) && has(/rata[-\s]?rata/) &&
+       has(/terkuat/) && has(/terlemah/) && has(/^catatan\b/))
+      return true;
+  }
+  return false;
+}
+function analyzeLeggerSheet(sheetName, grid){
+  grid = grid || [];
+  var best = null;
+  function consider(candidate){
+    if(candidate && (!best || candidate.score > best.score)) best = candidate;
+  }
+  var limit = Math.min(grid.length, 25);
+  for(var r = 0; r < limit; r++){
+    consider(evaluateLeggerHeaders(grid, grid[r] || [], r, r + 1, false));
+    if(r + 1 < grid.length &&
+       leggerPairHeaderPlausible(grid[r] || [], grid[r + 1] || [])){
+      consider(evaluateLeggerHeaders(
+        grid, combineLeggerHeaders(grid[r] || [], grid[r + 1] || []),
+        r, r + 2, true));
+    }
+  }
+  if(!best){
+    return {sheetName: sheetName, valid: false,
+            reason: leggerLooksLikeRankedOutput(grid)
+              ? "file ini hasil unduhan ringkas berperingkat (8 kolom), " +
+                "bukan legger asli — upload legger asli dari RDM yang " +
+                "berisi nilai per mata pelajaran agar peringkat dan " +
+                "Catatan Wali Kelas bisa dihitung ulang dengan benar"
+              : "tidak ditemukan tabel legger (kolom nama + nilai mata pelajaran)"};
+  }
+  var meta = leggerMetadata(grid, best.headerRow);
+  var sheetClass = String(sheetName || "").split("|")[0].trim();
+  var fallbackClass = meta.kelas ||
+    (LEGGER_GENERIC_SHEET.test(sheetClass) ? "Semua" : sheetClass);
+  var students = best.namedRows.map(function(r, i){
+    var row = grid[r] || [];
+    return {
+      id: ++leggerStudentSeq,
+      order: i,
+      no: best.noCol >= 0 && cellText(row[best.noCol]) ? cellText(row[best.noCol]) : String(i + 1),
+      nis: best.nisCol >= 0 ? normalizeId(row[best.nisCol]) : "",
+      nisn: best.nisnCol >= 0 ? normalizeId(row[best.nisnCol]) : "",
+      studentId: best.studentIdCol >= 0 ? cellText(row[best.studentIdCol]) : "",
+      name: cellText(row[best.nameCol]),
+      jk: best.jkCol >= 0 ? cellText(row[best.jkCol]) : "",
+      className: (best.classCol >= 0 && cellText(row[best.classCol])) || fallbackClass,
+      scores: best.subjects.map(function(s){ return parseNum(row[s.col]); }),
+      existingCatatan: best.catatanCol >= 0 ? cellText(row[best.catatanCol]) : "",
+      catatan: ""
+    };
+  });
+  return {
+    sheetName: sheetName, valid: true, meta: meta, map: best,
+    subjects: best.subjects.map(function(s){ return s.label; }),
+    emptySubjects: best.emptySubjects.map(function(s){ return s.label; }),
+    derivedIgnored: best.derivedIgnored,
+    students: students
+  };
+}
+function parseLeggerWorkbook(sheetNames, sheets){
+  var classes = [], skipped = [];
+  sheetNames.forEach(function(sheetName){
+    var analysis = analyzeLeggerSheet(sheetName, sheets[sheetName]);
+    if(!analysis.valid){
+      skipped.push(sheetName + " (" + analysis.reason + ")");
+      return;
+    }
+    var byClass = {}, classOrder = [];
+    analysis.students.forEach(function(st){
+      if(!byClass[st.className]){ byClass[st.className] = []; classOrder.push(st.className); }
+      byClass[st.className].push(st);
+    });
+    classOrder.forEach(function(className){
+      var existing = classes.filter(function(cls){
+        return cls.className === className &&
+          cls.subjects.join("|") === analysis.subjects.join("|");
+      })[0];
+      if(existing){
+        byClass[className].forEach(function(st){
+          st.order = existing.students.length;
+          existing.students.push(st);
+        });
+        analysis.emptySubjects.forEach(function(label){
+          if(existing.emptySubjects.indexOf(label) < 0) existing.emptySubjects.push(label);
+        });
+      } else {
+        classes.push({
+          className: className, sheetName: sheetName, meta: analysis.meta,
+          subjects: analysis.subjects.slice(),
+          emptySubjects: analysis.emptySubjects.slice(),
+          derivedIgnored: analysis.derivedIgnored.slice(),
+          students: byClass[className]
+        });
+      }
+    });
+  });
+  classes.forEach(computeLeggerClass);
+  return {classes: classes, skipped: skipped};
+}
+function computeLeggerClass(cls){
+  var nameCounts = {};
+  cls.students.forEach(function(st){
+    var key = normalizePersonName(st.name);
+    nameCounts[key] = (nameCounts[key] || 0) + 1;
+  });
+  cls.students.forEach(function(st){
+    st.duplicateName = nameCounts[normalizePersonName(st.name)] > 1;
+    var filled = [];
+    st.scores.forEach(function(v, si){
+      var valid = validScore(v);
+      if(valid != null) filled.push({label: cls.subjects[si], value: valid});
+    });
+    st.filledCount = filled.length;
+    st.jumlah = filled.length
+      ? filled.reduce(function(s, x){ return s + x.value; }, 0) : null;
+    st.rata = filled.length ? st.jumlah / filled.length : null;
+    st.partial = filled.length < cls.subjects.length;
+    if(filled.length){
+      var max = Math.max.apply(null, filled.map(function(x){ return x.value; }));
+      var min = Math.min.apply(null, filled.map(function(x){ return x.value; }));
+      st.strong = filled.filter(function(x){ return x.value === max; });
+      st.weak = filled.filter(function(x){ return x.value === min; });
+    } else {
+      st.strong = []; st.weak = [];
+    }
+  });
+  var ranks = rankMap(cls.students.map(function(st){
+    return {key: st.id, value: st.rata};
+  }));
+  cls.students.forEach(function(st){ st.rank = ranks[st.id] || null; });
+  /* rotasi varian catatan menurut urutan peringkat agar tidak berulang
+     pada siswa yang berperingkat berdekatan */
+  var byRank = cls.students.slice().sort(function(a, b){
+    return (a.rank || 9999) - (b.rank || 9999) || a.order - b.order;
+  });
+  var counters = {top: 0, tengah: 0, bawah: 0};
+  byRank.forEach(function(st){
+    var cat = leggerCategory(st.rank);
+    var variant = counters[cat]++;
+    /* Catatan bawaan file dipertahankan, kecuali bila masih menyebutkan
+       peringkat / angka rata-rata (mis. dari file hasil unduhan lama):
+       catatan seperti itu dibuat ulang agar tidak terbawa ke output. */
+    var existingUsable = st.existingCatatan &&
+      !/peringkat/i.test(st.existingCatatan) &&
+      !/rata[-\s]?rata\s*[:=]?\s*\d/i.test(st.existingCatatan);
+    if(existingUsable){
+      st.catatan = st.existingCatatan;
+      st.catatanDariFile = true;
+    } else {
+      st.catatan = makeLeggerCatatan(st, cls.className, variant);
+      st.catatanDariFile = false;
+    }
+  });
+  var withAvg = cls.students.filter(function(st){ return st.rata != null; });
+  cls.summary = {
+    count: cls.students.length,
+    avgClass: mean(withAvg.map(function(st){ return st.rata; })),
+    highest: withAvg.slice().sort(function(a, b){ return b.rata - a.rata; })[0] || null,
+    lowest: withAvg.slice().sort(function(a, b){ return a.rata - b.rata; })[0] || null,
+    topCount: cls.students.filter(function(st){ return st.rank != null && st.rank <= 3; }).length,
+    midCount: cls.students.filter(function(st){
+      return st.rank != null && st.rank >= 4 && st.rank <= 10;
+    }).length,
+    lowCount: cls.students.filter(function(st){ return st.rank != null && st.rank >= 11; }).length,
+    partialCount: cls.students.filter(function(st){ return st.partial && st.filledCount > 0; }).length,
+    noScoreCount: cls.students.filter(function(st){ return !st.filledCount; }).length,
+    duplicateCount: cls.students.filter(function(st){ return st.duplicateName; }).length
+  };
+  return cls;
+}
+function sortLeggerStudents(cls, sort){
+  var rows = cls.students.slice();
+  if(sort === "nama"){
+    rows.sort(function(a, b){
+      return String(a.name).localeCompare(String(b.name), "id") || a.order - b.order;
+    });
+  } else if(sort === "asli"){
+    rows.sort(function(a, b){ return a.order - b.order; });
+  } else {
+    rows.sort(function(a, b){
+      return (a.rank || 9999) - (b.rank || 9999) ||
+        (b.rata || 0) - (a.rata || 0) || a.order - b.order;
+    });
+  }
+  return rows;
+}
+function leggerStrongText(list){
+  if(!list || !list.length) return "–";
+  return list.map(function(x){
+    return x.label + " (" + leggerNumText(x.value) + ")";
+  }).join(", ");
+}
+
+/* ---------- unduhan legger ringkas (Excel berformat & PDF, siap cetak) ----------
+   File output sengaja diringkas: kolom nilai per mapel, Jumlah, Mapel
+   Terisi, dan JK TIDAK ditampilkan. Urutan kolom persis delapan:
+   Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat,
+   Mapel Terlemah, Catatan. Baris selalu urut menurut peringkat.
+   Nilai per mapel tetap bisa dilihat di kartu siswa pada aplikasi. */
+function leggerColumns(){
+  return [
+    {key: "nama", label: "Nama", width: 34},
+    {key: "nis", label: "NIS", width: 13},
+    {key: "nisn", label: "NISN", width: 16},
+    {key: "rank", label: "Peringkat", width: 11},
+    {key: "rata", label: "Nilai Rata-rata", width: 15},
+    {key: "terkuat", label: "Mapel Terkuat", width: 26},
+    {key: "terlemah", label: "Mapel Terlemah", width: 26},
+    {key: "catatan", label: "Catatan", width: 64}
+  ];
+}
+function leggerMetaLines(cls){
+  var meta = cls.meta || {};
+  var lines = [];
+  if(meta.madrasah) lines.push("Madrasah/Sekolah: " + meta.madrasah);
+  var parts = ["Kelas: " + cls.className];
+  if(meta.semester) parts.push("Semester: " + meta.semester);
+  if(meta.tahunAjaran) parts.push("Tahun Ajaran: " + meta.tahunAjaran);
+  lines.push(parts.join("   |   "));
+  var note = "Peringkat dihitung dari rata-rata " + cls.subjects.length +
+    " mata pelajaran yang sudah terisi (" + cls.subjects.join(", ") +
+    "). Nilai final tidak diubah.";
+  if(cls.emptySubjects.length){
+    note += " Mapel " + cls.emptySubjects.join(", ") +
+      " belum terisi sama sekali pada file ini sehingga tidak dihitung kali ini; " +
+      "begitu terisi pada file berikutnya, mapel tersebut otomatis ikut dihitung.";
+  }
+  if(cls.summary && cls.summary.partialCount){
+    note += " Ada " + cls.summary.partialCount +
+      " siswa yang mapelnya belum lengkap terisi; rata-ratanya dihitung dari " +
+      "mapel yang terisi saja, jadi peringkatnya perlu dibaca hati-hati.";
+  }
+  if(cls.summary && cls.summary.duplicateCount){
+    note += " Ada nama siswa yang sama persis di kelas ini (nama berlatar kuning); " +
+      "mereka anak yang berbeda, periksa NIS/NISN agar tidak tertukar.";
+  }
+  lines.push(note);
+  return lines;
+}
+/* Nama file aman untuk HP: hanya huruf, angka, dan garis bawah.
+   Titik pada nama kelas (mis. VI.A) menjadi VI_A; judul di dalam
+   workbook dan nama sheet tetap utuh. */
+function leggerFilePart(s){
+  return String(s || "").replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "") || "Kelas";
+}
+function leggerFileName(ext){
+  var classPart = leggerState.classes.length === 1
+    ? "_" + leggerFilePart(leggerState.classes[0].className) : "";
+  return "Legger_Nilai" + classPart + "_Berperingkat_" + fileStamp() + "." + ext;
+}
+/* Workbook legger ditulis dengan xlsx-js-style (fork SheetJS 0.18.5
+   dengan dukungan warna/font/border sel; API-nya sama persis), supaya
+   tampilannya tidak polos putih. Penulis XML manual sebelumnya ditolak
+   Excel HP, jadi struktur file tetap dibuat pustaka. Dua hal yang tidak
+   bisa ditulis SheetJS/xlsx-js-style — freeze pane (kunci kolom Nama +
+   baris header) dan page setup cetak — disisipkan sesudahnya ke XML di
+   dalam file .xlsx dengan urutan elemen yang ketat sesuai skema OOXML
+   (lihat injectLeggerPrintFreeze), lalu diverifikasi dibuka kembali.
+   Bila xlsx-js-style gagal termuat, SheetJS biasa dipakai: file tetap
+   ringkas 8 kolom dan tetap terkunci, hanya tanpa warna. */
+var LEGGER_XL = {
+  titleFill: "FF07493D", headerFill: "FF0B6E5D", metaFill: "FFDFF0EA",
+  noteFill: "FFF2F7F5", bandFill: "FFEDF5F1", white: "FFFFFFFF",
+  ink: "FF10231F", muted: "FF57706A", border: "FFCFDFD9",
+  goldRow: "FFFFF6DB", goldCell: "FFFCE9B8", goldInk: "FF7A5200",
+  silverRow: "FFF4F6F5", silverCell: "FFE3E9E6", silverInk: "FF3F4F4A",
+  bronzeRow: "FFFBF0E2", bronzeCell: "FFF3DFC8", bronzeInk: "FF7A4A12",
+  dupFill: "FFFDF0D7"
+};
+function leggerCellStyle(fill, font, align){
+  var side = {style: "thin", color: {rgb: LEGGER_XL.border}};
+  return {
+    font: font,
+    fill: {patternType: "solid", fgColor: {rgb: fill}, bgColor: {rgb: fill}},
+    alignment: align,
+    border: {top: side, bottom: side, left: side, right: side}
+  };
+}
+function buildLeggerWorkbook(classes){
+  var X = window.XLSX_STYLE || window.XLSX;
+  var wb = X.utils.book_new();
+  var usedNames = {};
+  var sheetInfos = [];
+  classes.forEach(function(cls){
+    var cols = leggerColumns();
+    var rows = sortLeggerStudents(cls, "rank");
+    var metaLines = leggerMetaLines(cls);
+    var headerIdx = metaLines.length + 2; /* judul + meta + garis aksen */
+    var aoa = [["LEGGER NILAI " + cls.className]]
+      .concat(metaLines.map(function(line){ return [line]; }))
+      .concat([[]], [cols.map(function(col){ return col.label; })]);
+    rows.forEach(function(st){
+      aoa.push(cols.map(function(col){
+        if(col.key === "nama") return st.name;
+        if(col.key === "nis") return st.nis || null;
+        if(col.key === "nisn") return st.nisn || null;
+        if(col.key === "rank") return st.rank == null ? "–" : st.rank;
+        if(col.key === "rata")
+          return st.rata == null ? null : Math.round(st.rata * 100) / 100;
+        if(col.key === "terkuat") return leggerStrongText(st.strong);
+        if(col.key === "terlemah") return leggerStrongText(st.weak);
+        if(col.key === "catatan") return st.catatan || "";
+        return null;
+      }));
+    });
+    var ws = X.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = cols.map(function(col){ return {wch: col.width}; });
+    ws["!merges"] = [{s: {r: 0, c: 0}, e: {r: 0, c: cols.length - 1}}]
+      .concat(metaLines.map(function(_, i){
+        return {s: {r: i + 1, c: 0}, e: {r: i + 1, c: cols.length - 1}};
+      }));
+    ws["!rows"] = [{hpt: 32}]
+      .concat(metaLines.map(function(line, i){
+        if(i < metaLines.length - 1) return {hpt: 19};
+        return {hpt: line.length > 190 ? 44 : (line.length > 120 ? 32 : 20)};
+      }))
+      .concat([{hpt: 5}, {hpt: 36}])
+      .concat(rows.map(function(st){
+        var lines = Math.max(
+          Math.ceil(String(st.catatan || "").length / 62),
+          Math.ceil(String(st.name || "").length / 32),
+          Math.ceil(leggerStrongText(st.strong).length / 24),
+          Math.ceil(leggerStrongText(st.weak).length / 24), 1);
+        return {hpt: Math.max(32, lines * 15 + 8)};
+      }));
+
+    /* ----- gaya sel: judul & meta berwarna, header kontras, baris
+       selang-seling, aksen peringkat 1-3, nama sama berlatar kuning -- */
+    function styleCell(r, c, style){
+      var ref = X.utils.encode_cell({r: r, c: c});
+      if(!ws[ref]) ws[ref] = {t: "s", v: ""};
+      ws[ref].s = style;
+      return ws[ref];
+    }
+    var titleStyle = leggerCellStyle(LEGGER_XL.titleFill,
+      {name: "Calibri", sz: 16, bold: true, color: {rgb: LEGGER_XL.white}},
+      {horizontal: "center", vertical: "center", wrapText: true});
+    for(var c = 0; c < cols.length; c++) styleCell(0, c, titleStyle);
+    metaLines.forEach(function(line, i){
+      var isNote = i === metaLines.length - 1;
+      var style = leggerCellStyle(
+        isNote ? LEGGER_XL.noteFill : LEGGER_XL.metaFill,
+        {name: "Calibri", sz: isNote ? 10 : 11, bold: !isNote,
+         italic: isNote,
+         color: {rgb: isNote ? LEGGER_XL.muted : LEGGER_XL.titleFill}},
+        {horizontal: isNote ? "left" : "center", vertical: "center",
+         wrapText: true, indent: isNote ? 1 : 0});
+      for(var cc = 0; cc < cols.length; cc++) styleCell(i + 1, cc, style);
+    });
+    /* garis aksen emas tipis di bawah meta */
+    var accentStyle = leggerCellStyle("FFE79A12",
+      {name: "Calibri", sz: 8}, {vertical: "center"});
+    for(var ac = 0; ac < cols.length; ac++)
+      styleCell(headerIdx - 1, ac, accentStyle);
+    var headerStyle = leggerCellStyle(LEGGER_XL.headerFill,
+      {name: "Calibri", sz: 11, bold: true, color: {rgb: LEGGER_XL.white}},
+      {horizontal: "center", vertical: "center", wrapText: true});
+    cols.forEach(function(col, ci){ styleCell(headerIdx, ci, headerStyle); });
+
+    var medal = {
+      1: {row: LEGGER_XL.goldRow, cell: LEGGER_XL.goldCell, ink: LEGGER_XL.goldInk},
+      2: {row: LEGGER_XL.silverRow, cell: LEGGER_XL.silverCell, ink: LEGGER_XL.silverInk},
+      3: {row: LEGGER_XL.bronzeRow, cell: LEGGER_XL.bronzeCell, ink: LEGGER_XL.bronzeInk}
+    };
+    rows.forEach(function(st, ri){
+      var r = headerIdx + 1 + ri;
+      var m = medal[st.rank] || null;
+      var rowFill = m ? m.row
+        : (ri % 2 ? LEGGER_XL.bandFill : LEGGER_XL.white);
+      cols.forEach(function(col, ci){
+        var fill = rowFill;
+        var font = {name: "Calibri", sz: 11, color: {rgb: LEGGER_XL.ink}};
+        var align = {vertical: "center", wrapText: true};
+        if(col.key === "nama"){
+          font.bold = true;
+          align.horizontal = "left";
+          if(st.duplicateName) fill = LEGGER_XL.dupFill;
+        } else if(col.key === "nis" || col.key === "nisn"){
+          align.horizontal = "center";
+        } else if(col.key === "rank"){
+          font.bold = true;
+          font.sz = m ? 13 : 11;
+          align.horizontal = "center";
+          if(m){ fill = m.cell; font.color = {rgb: m.ink}; }
+        } else if(col.key === "rata"){
+          font.bold = true;
+          font.color = {rgb: LEGGER_XL.titleFill};
+          align.horizontal = "center";
+        } else {
+          align.horizontal = "left";
+          if(col.key === "terkuat") font.color = {rgb: LEGGER_XL.titleFill};
+        }
+        if(align.horizontal === "left") align.indent = 1;
+        var cell = styleCell(r, ci, leggerCellStyle(fill, font, align));
+        /* Rata-rata 2 desimal; NIS/NISN teks agar awalan 0 utuh. */
+        if(col.key === "rata" && cell.t === "n") cell.z = "0.00";
+        else if((col.key === "nis" || col.key === "nisn") &&
+                cell.v != null && cell.v !== ""){
+          cell.t = "s"; cell.v = String(cell.v); cell.z = "@";
+        }
+      });
+    });
+
+    var name = String(cls.className).replace(/[\[\]:*?\/\\]/g, "-")
+      .replace(/^'+|'+$/g, "").trim().slice(0, 31) || "Kelas";
+    if(/^history$/i.test(name)) name = name + " ";
+    var base = name, n = 2;
+    while(usedNames[name]){ name = (base.slice(0, 28) + " " + n).slice(0, 31); n++; }
+    usedNames[name] = 1;
+    X.utils.book_append_sheet(wb, ws, name);
+    sheetInfos.push({
+      sheetName: name, className: cls.className,
+      headerRow: headerIdx + 1,           /* 1-based, untuk freeze/cetak */
+      lastRow: headerIdx + 1 + rows.length,
+      lastCol: "H"
+    });
+  });
+  return {lib: X, workbook: wb, sheets: sheetInfos};
+}
+
+/* Sisipkan freeze pane + pengaturan cetak ke XML workbook hasil pustaka.
+   SheetJS/xlsx-js-style tidak menulis <pane>, <pageSetup>, maupun
+   Print_Titles, jadi ketiganya ditambahkan di sini dengan urutan elemen
+   persis skema OOXML:
+   - <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr> sebelum <dimension>
+   - <pane xSplit="1" ySplit="header" .../> di dalam <sheetView>:
+     kolom Nama (A) terkunci saat digeser ke kanan, dan judul/meta/header
+     terkunci saat digeser ke bawah.
+   - <pageMargins/><pageSetup landscape fitToWidth="1"/><headerFooter/>
+     sesudah <mergeCells>, sebelum <ignoredErrors> bila ada.
+   - <definedNames> Print_Titles (header berulang tiap halaman cetak)
+     dan Print_Area sesudah </sheets> di workbook.xml.
+   Bila ada langkah yang gagal, pemanggil memakai file asli dari pustaka. */
+function injectLeggerPrintFreeze(bytes, sheetInfos){
+  var dec = new TextDecoder("utf-8");
+  var enc = new TextEncoder();
+  return unzipEntries(bytes).then(function(entries){
+    var sheetEntries = entries.filter(function(e){
+      return /^xl\/worksheets\/sheet\d+\.xml$/.test(e.name);
+    }).sort(function(a, b){
+      return parseInt(a.name.match(/(\d+)\.xml$/)[1], 10) -
+             parseInt(b.name.match(/(\d+)\.xml$/)[1], 10);
+    });
+    if(sheetEntries.length !== sheetInfos.length)
+      throw new Error("jumlah sheet tidak cocok");
+    sheetEntries.forEach(function(entry, i){
+      var info = sheetInfos[i];
+      var topRow = info.headerRow + 1; /* baris data pertama */
+      var xml = dec.decode(entry.data);
+      if(!/<sheetPr[\s>]/.test(xml)){
+        xml = xml.replace(/(<worksheet\b[^>]*>)/,
+          '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+      }
+      var pane = '<pane xSplit="1" ySplit="' + info.headerRow +
+        '" topLeftCell="B' + topRow + '" activePane="bottomRight" ' +
+        'state="frozen"/>' +
+        '<selection pane="topRight" activeCell="B1" sqref="B1"/>' +
+        '<selection pane="bottomLeft" activeCell="A' + topRow +
+        '" sqref="A' + topRow + '"/>' +
+        '<selection pane="bottomRight" activeCell="B' + topRow +
+        '" sqref="B' + topRow + '"/>';
+      var viewRe = /<sheetView\b([^>]*?)(?:\/>|>[\s\S]*?<\/sheetView>)/;
+      if(!viewRe.test(xml)) throw new Error("sheetView tidak ditemukan");
+      xml = xml.replace(viewRe, function(_, attrs){
+        var clean = String(attrs || "")
+          .replace(/\s+showGridLines="[^"]*"/, "");
+        return '<sheetView showGridLines="0"' + clean + ">" + pane +
+          "</sheetView>";
+      });
+      var footer = "Legger Nilai " + info.className +
+        " — Katrol Nilai KKM by AsyariChie — halaman &P dari &N";
+      var printXml =
+        '<pageMargins left="0.32" right="0.32" top="0.45" bottom="0.45" ' +
+          'header="0.25" footer="0.25"/>' +
+        '<pageSetup paperSize="9" orientation="landscape" ' +
+          'fitToWidth="1" fitToHeight="0"/>' +
+        "<headerFooter><oddFooter>&amp;C&amp;9&amp;K808080" +
+          xmlEscape(footer).replace(/&amp;([PN])\b/g, "&amp;$1") +
+          "</oddFooter></headerFooter>";
+      if(xml.indexOf("<ignoredErrors") >= 0)
+        xml = xml.replace("<ignoredErrors", printXml + "<ignoredErrors");
+      else
+        xml = xml.replace("</worksheet>", printXml + "</worksheet>");
+      entry.data = enc.encode(xml);
+    });
+    entries.forEach(function(entry){
+      if(entry.name !== "xl/workbook.xml") return;
+      var xml = dec.decode(entry.data);
+      if(xml.indexOf("<definedNames") >= 0) return;
+      var defs = sheetInfos.map(function(info, i){
+        var quoted = "'" + info.sheetName.replace(/'/g, "''") + "'";
+        return '<definedName name="_xlnm.Print_Titles" localSheetId="' + i +
+          '">' + xmlEscape(quoted) + "!$" + info.headerRow + ":$" +
+          info.headerRow + "</definedName>" +
+          '<definedName name="_xlnm.Print_Area" localSheetId="' + i + '">' +
+          xmlEscape(quoted) + "!$A$1:$" + info.lastCol + "$" + info.lastRow +
+          "</definedName>";
+      }).join("");
+      xml = xml.replace("</sheets>",
+        "</sheets><definedNames>" + defs + "</definedNames>");
+      entry.data = enc.encode(xml);
+    });
+    return zipStore(entries);
+  });
+}
+
+/* ---------- tampilan legger ---------- */
+function leggerSortValue(){ return $("leggerSort").value || "rank"; }
+function renderLegger(){
+  var classes = leggerState.classes;
+  var has = classes.length > 0;
+  $("btnLeggerExcel").disabled = !has;
+  $("btnLeggerPdf").disabled = !has;
+  $("btnLeggerExcelTop").disabled = !has;
+  $("btnLeggerPdfTop").disabled = !has;
+  $("leggerTopExports").hidden = !has;
+  $("btnClearLegger").hidden = !has;
+  $("leggerToolbar").hidden = !has;
+  if(!has){
+    $("leggerInfo").className = "fileinfo";
+    $("leggerInfo").innerHTML = "";
+    $("leggerResult").innerHTML =
+      '<div class="legger-empty">Belum ada legger yang dimuat. Upload file Legger Nilai Anda, ' +
+      "atau ketuk <b>Muat Contoh Legger</b> untuk melihat cara kerja peringkat dan Catatan Wali Kelasnya.</div>";
+    return;
+  }
+  var totalStudents = classes.reduce(function(s, c){ return s + c.students.length; }, 0);
+  $("leggerInfo").className = "fileinfo show";
+  $("leggerInfo").innerHTML =
+    (leggerState.isSample
+      ? "<b>Contoh legger</b> (data fiktif untuk mencoba fitur), bukan file Anda. "
+      : "<b>" + esc(leggerState.fileName) + "</b> terbaca. ") +
+    "<b>" + totalStudents + " siswa</b> dari " + classes.length + " kelas (" +
+    esc(classes.map(function(c){ return c.className; }).join(", ")) +
+    "). Nilai final tidak diubah; peringkat dihitung dari rata-rata mapel yang terisi. " +
+    "Daftar siswa tampil ringkas — ketuk kartu siswa untuk membuka nilai per mapel dan " +
+    "Catatan Wali Kelasnya (draf otomatis, bisa diedit) sebelum diunduh.";
+  var filter = $("leggerFilterClass"), current = filter.value;
+  filter.innerHTML = '<option value="">Semua kelas</option>' + classes.map(function(cls){
+    return '<option value="' + esc(cls.className) + '">' + esc(cls.className) + "</option>";
+  }).join("");
+  filter.value = classes.some(function(c){ return c.className === current; }) ? current : "";
+  var query = $("leggerSearch").value.trim().toLowerCase();
+  var sort = leggerSortValue();
+  $("leggerResult").innerHTML = classes.map(function(cls, classIdx){
+    if(filter.value && cls.className !== filter.value) return "";
+    var rows = sortLeggerStudents(cls, sort).filter(function(st){
+      return !query || st.name.toLowerCase().indexOf(query) >= 0;
+    });
+    var s = cls.summary, meta = cls.meta || {};
+    var metaText = [
+      meta.madrasah,
+      meta.semester ? "Semester " + meta.semester : "",
+      meta.tahunAjaran ? "Tahun Ajaran " + meta.tahunAjaran : "",
+      "sheet " + cls.sheetName
+    ].filter(Boolean).join(" · ");
+    var notes = "";
+    if(cls.emptySubjects.length){
+      notes += '<div class="legger-note warn"><b>Mapel belum terisi sama sekali pada file ini:</b> ' +
+        esc(cls.emptySubjects.join(", ")) + ". Kolom itu <b>tidak dihitung</b> untuk rata-rata dan " +
+        "peringkat pada upload kali ini saja — bukan dibuang. Begitu gurunya mengisi dan file " +
+        "berikutnya diupload, mapel tersebut <b>otomatis ikut dihitung</b> pada rata-rata, " +
+        "peringkat, dan mapel terkuat/terlemah. Peringkat saat ini berdasarkan " + cls.subjects.length +
+        " mapel yang sudah terisi.</div>";
+    }
+    if(s.partialCount){
+      notes += '<div class="legger-note warn"><b>' + s.partialCount + " siswa mapelnya belum lengkap " +
+        "terisi</b> (lihat penanda Mapel Terisi). Rata-ratanya dibagi banyaknya nilai yang terisi, " +
+        "jadi peringkatnya perlu dibaca hati-hati sampai semua mapel terisi.</div>";
+    }
+    if(s.duplicateCount){
+      var dupNames = [];
+      cls.students.forEach(function(st){
+        if(st.duplicateName && dupNames.indexOf(st.name) < 0) dupNames.push(st.name);
+      });
+      notes += '<div class="dup-warning" role="alert"><h4>Peringatan nama sama di legger</h4>' +
+        "Ada siswa bernama persis sama: <b>" + esc(dupNames.join(", ")) + "</b>. Mereka anak yang " +
+        "berbeda, bukan data ganda, dan masing-masing tetap diperingkat sendiri. " +
+        '<span class="dup-remind">Periksa NIS/NISN mereka agar peringkat dan Catatan Wali Kelasnya ' +
+        "tidak tertukar.</span></div>";
+    }
+    if(cls.derivedIgnored.length){
+      notes += '<div class="legger-note">Kolom turunan lama yang dihitung ulang sendiri: ' +
+        esc(cls.derivedIgnored.join(", ")) + ".</div>";
+    }
+    var body = rows.map(function(st){
+      var idLine = [
+        "No " + st.no,
+        st.nis ? "NIS " + st.nis : "",
+        st.nisn ? "NISN " + st.nisn : "",
+        st.jk ? "JK " + st.jk : ""
+      ].filter(Boolean).join(" · ");
+      var open = query ? true : !!leggerState.expanded[st.id];
+      var sub = "Jumlah <b>" + leggerNumText(st.jumlah) + "</b> · Rata-rata <b>" +
+        (st.rata == null ? "–" : fmt2(st.rata)) + "</b> · Mapel terisi " +
+        st.filledCount + "/" + cls.subjects.length;
+      var scores = cls.subjects.map(function(label, si){
+        var v = st.scores[si];
+        return '<div class="legger-score"><span class="sl">' + esc(label) +
+          '</span><span class="sv">' + (v == null ? "–" : leggerNumText(v)) +
+          "</span></div>";
+      }).join("");
+      return '<div class="legger-student">' +
+        '<button class="legger-student-head" type="button" data-legger-toggle="' + st.id +
+        '" aria-expanded="' + (open ? "true" : "false") +
+        '" aria-label="Peringkat ' + (st.rank == null ? "belum ada" : st.rank) + ", " +
+        esc(st.name) + '">' +
+        '<span class="legger-rank">' + (st.rank == null ? "–" : st.rank) + "</span>" +
+        '<span class="legger-student-main">' +
+        '<span class="legger-student-name">' + esc(st.name) + "</span>" +
+        '<span class="legger-student-sub" style="display:block">' + sub + "</span>" +
+        (st.duplicateName
+          ? '<span class="dup-badge">Nama sama — periksa NIS/NISN</span>' : "") +
+        (st.partial && st.filledCount > 0
+          ? ' <span class="dup-badge">Mapel belum lengkap</span>' : "") +
+        "</span>" +
+        '<span class="legger-open-label"><span class="legger-open-text">' +
+        (open ? "Tutup" : "Buka") + '</span>' +
+        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ' +
+        'aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' +
+        "</button>" +
+        '<div class="legger-detail"' + (open ? "" : " hidden") + ">" +
+        '<div class="legger-idline">' + esc(idLine) + "</div>" +
+        '<div class="legger-scores">' + scores + "</div>" +
+        '<div class="legger-strong">Terkuat: <b>' + esc(leggerStrongText(st.strong)) +
+        "</b><br>Terlemah: <b>" + esc(leggerStrongText(st.weak)) + "</b></div>" +
+        '<label class="legger-catatan-label" for="catatan-' + st.id +
+        '">Catatan Wali Kelas (bisa diedit)</label>' +
+        '<textarea class="catatan-input" id="catatan-' + st.id +
+        '" data-legger-catatan="' + classIdx + ":" + st.id +
+        '" aria-label="Catatan Wali Kelas untuk ' + esc(st.name) + '">' +
+        esc(st.catatan) + "</textarea>" +
+        "</div></div>";
+    }).join("") || '<div class="legger-empty">Tidak ada siswa yang cocok dengan pencarian.</div>';
+    return '<div class="legger-class">' +
+      '<div class="legger-class-head"><h3>Kelas ' + esc(cls.className) + "</h3>" +
+      '<span class="legger-meta">' + esc(metaText) + "</span></div>" +
+      '<div class="legger-summary">' +
+      '<span class="chip2"><b>' + s.count + "</b> siswa</span>" +
+      '<span class="chip2"><b>' + cls.subjects.length + "</b> mapel terisi" +
+        (cls.emptySubjects.length
+          ? " · <b>" + cls.emptySubjects.length + "</b> mapel belum terisi" : "") + "</span>" +
+      '<span class="chip2">Rata-rata kelas <b>' + fmt2(s.avgClass) + "</b></span>" +
+      (s.highest ? '<span class="chip2">Tertinggi <b>' + esc(titleCaseName(s.highest.name)) +
+        "</b> (" + fmt2(s.highest.rata) + ")</span>" : "") +
+      (s.lowest ? '<span class="chip2">Terendah <b>' + esc(titleCaseName(s.lowest.name)) +
+        "</b> (" + fmt2(s.lowest.rata) + ")</span>" : "") +
+      '<span class="chip2">Peringkat 1–3: <b>' + s.topCount + "</b> · 4–10: <b>" +
+        s.midCount + "</b> · 11 dst: <b>" + s.lowCount + "</b></span>" +
+      "</div>" + notes +
+      '<div class="legger-list">' + body + "</div></div>";
+  }).join("");
+  $("leggerDownloadNote").innerHTML =
+    "<b>Siap diunduh:</b> " + totalStudents + " siswa dari " + classes.length +
+    " kelas. Unduhan ringkas 8 kolom: Nama, NIS, NISN, Peringkat, Nilai Rata-rata, " +
+    "Mapel Terkuat, Mapel Terlemah, dan Catatan (termasuk yang sudah Anda edit) — " +
+    "tanpa kolom nilai per mapel. Barisnya urut menurut peringkat dan kolom Nama " +
+    "terkunci saat digeser ke kanan. " +
+    "Nama file unduhan dibuat aman untuk HP (tanpa spasi/titik, mis. " +
+    "<b>Legger_Nilai_VI_A_Berperingkat.xlsx</b>); bila unduhan legger lama masih ada di HP, " +
+    "hapus dulu file lama itu sebelum membuka file baru agar tidak tertukar." +
+    (leggerState.isSample
+      ? " <b>Perhatian: yang tampil masih CONTOH legger fiktif.</b>" : "");
+}
+function setLeggerData(classes, skipped, fileName, isSample){
+  leggerState.classes = classes;
+  leggerState.fileName = fileName || "";
+  leggerState.isSample = !!isSample;
+  leggerState.expanded = {};
+  $("leggerSearch").value = "";
+  renderLegger();
+  var total = classes.reduce(function(s, c){ return s + c.students.length; }, 0);
+  toast("Legger terbaca: " + total + " siswa dari " + classes.length +
+    " kelas. Peringkat dan draf Catatan Wali Kelas sudah dibuat." +
+    (skipped && skipped.length
+      ? " Sheet dilewati: " + skipped.join("; ") + "." : ""));
+}
+function readLeggerFile(file){
+  if(!file) return;
+  var name = file.name || "legger";
+  var ext = (name.split(".").pop() || "").toLowerCase();
+  var reader = new FileReader();
+  reader.onerror = function(){
+    toast("File legger tidak bisa dibaca. Coba simpan ulang file-nya lalu upload lagi.");
+  };
+  reader.onload = function(){
+    try{
+      var sheets = {}, names = [];
+      if(ext === "csv" || ext === "tsv" || ext === "txt"){
+        sheets["Data"] = parseDelimited(String(reader.result));
+        names = ["Data"];
+      } else {
+        if(typeof XLSX === "undefined") throw new Error("lib");
+        var wb = XLSX.read(new Uint8Array(reader.result), {type: "array"});
+        wb.SheetNames.forEach(function(sn){
+          sheets[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn],
+            {header: 1, defval: null, raw: true});
+          names.push(sn);
+        });
+      }
+      var parsed = parseLeggerWorkbook(names, sheets);
+      if(!parsed.classes.length){
+        toast("Tidak ada sheet legger yang terbaca" +
+          (parsed.skipped && parsed.skipped.length
+            ? ": " + parsed.skipped.join("; ")
+            : " (perlu kolom nama siswa dan nilai mata pelajaran)") +
+          ". Data legger sebelumnya tidak diganti.");
+        return;
+      }
+      setLeggerData(parsed.classes, parsed.skipped, name, false);
+    }catch(e){
+      toast("File legger tidak bisa dibaca sebagai Excel/CSV. Pastikan formatnya .xlsx, .xls, atau .csv.");
+    }
+  };
+  if(ext === "csv" || ext === "tsv" || ext === "txt") reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
+}
+function loadSampleLegger(){
+  var grid = [
+    ["LEGGER NILAI VI.A"],
+    ["Kelas:", "VI.A", null, "Semester:", "Ganjil"],
+    ["Madrasah:", "MIS CONTOH SEJAHTERA", null, "Tahun Ajaran:", "2026/2027"],
+    [],
+    ["No", "NIS", "Nisn", "Nama", "JK", "PAI", null, "BA", "BIndo", "MTK", "IPAS", "Bing", "Mulok", null, "Jumlah"],
+    [null, null, null, null, null, "QH", "AA", null, null, null, null, null, "BJ", "NU", null],
+    ["1", "210101", "0141000001", "AHMAD RIZKI PRATAMA", "L", null, 88, 86, 90, 84, 89, 82, null, 87, 606],
+    ["2", "210102", "0141000002", "AHMAD RIZKI PRATAMA", "L", null, 79, 81, 83, 76, 80, 74, null, 82, 555],
+    ["3", "210103", "0141000003", "AISYAH NUR RAHMA", "P", null, 97, 94, 98, 95, 96, 93, null, 95, 668],
+    ["4", "210104", "0141000004", "BILQIS ZAHRA", "P", null, 94, 92, 96, 91, 94, 90, null, 93, 650],
+    ["5", "210105", "0141000005", "DAMAR WICAKSONO", "L", null, 85, 88, 87, 92, 86, 84, null, 85, 607],
+    ["6", "210106", "0141000006", "FARAH NABILA", "P", null, 90, 89, 92, 88, 91, 87, null, 90, 627],
+    ["7", "210107", "0141000007", "GALIH PERMANA", "L", null, 82, 84, 85, 88, 83, 80, null, 84, 586],
+    ["8", "210108", "0141000008", "HANA SAFIRA", "P", null, 92, 90, 94, 89, 93, 91, null, 92, 641],
+    ["9", "210109", "0141000009", "ILHAM RAMADHAN", "L", null, 84, 85, 86, 82, 85, 81, null, 86, 589],
+    ["10", "210110", "0141000010", "JIHAN AULIA", "P", null, 89, 87, 90, null, 88, 85, null, 89, 528],
+    ["11", "210111", "0141000011", "KIRANA DEWI", "P", null, 85, 88, 87, 92, 86, 84, null, 85, 607],
+    ["12", "210112", "0141000012", "LUKMAN HAKIM", "L", null, 78, 80, 81, 77, 79, 75, null, 80, 550]
+  ];
+  var parsed = parseLeggerWorkbook(["VI.A"], {"VI.A": grid});
+  setLeggerData(parsed.classes, parsed.skipped, "Contoh Legger", true);
+}
+function exportLeggerExcel(){
+  if(!leggerState.classes.length){ toast("Upload file legger terlebih dahulu."); return; }
+  if(typeof XLSX === "undefined" && !window.XLSX_STYLE){
+    toast("Pustaka Excel belum termuat, periksa koneksi lalu coba lagi."); return;
+  }
+  var built;
+  try{
+    built = buildLeggerWorkbook(leggerState.classes);
+  }catch(err){
+    toast("Excel legger gagal dibuat" + (err && err.message ? ": " + err.message : "") +
+      ". Periksa koneksi untuk pustaka Excel lalu coba lagi.");
+    return;
+  }
+  var fileName = leggerFileName("xlsx");
+  var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  function saveBytes(bytes, locked){
+    download(new Blob([bytes], {type: mime}), fileName);
+    toast("Excel Legger ringkas diunduh: satu sheet per kelas, 8 kolom " +
+      "(Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat, " +
+      "Mapel Terlemah, Catatan), urut peringkat" +
+      (locked ? ", kolom Nama terkunci saat digeser" : "") +
+      ". Bila unduhan legger lama masih ada di HP, hapus dulu file lama " +
+      "itu sebelum membuka file baru agar tidak tertukar.");
+  }
+  var raw;
+  try{
+    raw = built.lib.write(built.workbook, {bookType: "xlsx", type: "array"});
+  }catch(err){
+    toast("Excel legger gagal ditulis. Periksa koneksi lalu coba lagi.");
+    return;
+  }
+  var bytes = new Uint8Array(raw);
+  /* Kunci kolom Nama + header dan atur cetak landscape; bila penyisipan
+     gagal di browser ini, file berwarna dari pustaka tetap diunduh. */
+  injectLeggerPrintFreeze(bytes, built.sheets).then(function(out){
+    saveBytes(out, true);
+  }).catch(function(){
+    saveBytes(bytes, false);
+  });
+}
+function exportLeggerPdf(){
+  if(!leggerState.classes.length){ toast("Upload file legger terlebih dahulu."); return; }
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    toast("Pustaka PDF belum termuat, periksa koneksi lalu coba lagi."); return;
+  }
+  try{
+    var doc = new window.jspdf.jsPDF({
+      orientation: "landscape", unit: "mm", format: "a4"
+    });
+    if(typeof doc.autoTable !== "function"){
+      toast("Pustaka tabel PDF belum termuat sempurna, periksa koneksi lalu coba lagi.");
+      return;
+    }
+    var pageW = doc.internal.pageSize.getWidth();
+    var pageH = doc.internal.pageSize.getHeight();
+    leggerState.classes.forEach(function(cls, ci){
+      if(ci > 0) doc.addPage();
+      /* pita judul hijau zamrud, sama seperti judul Excel */
+      doc.setFillColor(7, 73, 61);
+      doc.roundedRect(12, 10, pageW - 24, 13, 2, 2, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(15);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Legger Nilai " + cls.className, pageW / 2, 18.6,
+        {align: "center"});
+      var y = 28;
+      var metaLines = leggerMetaLines(cls);
+      metaLines.forEach(function(line, i){
+        var isNote = i === metaLines.length - 1;
+        doc.setFont("helvetica", isNote ? "italic" : "bold");
+        doc.setFontSize(isNote ? 8.5 : 9.5);
+        doc.setTextColor(isNote ? 87 : 7, isNote ? 112 : 73, isNote ? 106 : 61);
+        doc.splitTextToSize(line, pageW - 24).forEach(function(part){
+          doc.text(part, isNote ? 12 : pageW / 2, y,
+            isNote ? undefined : {align: "center"});
+          y += isNote ? 4 : 4.8;
+        });
+      });
+      y += 2;
+      /* kolom ringkas yang sama persis dengan Excel, urut peringkat */
+      var students = sortLeggerStudents(cls, "rank");
+      var head = leggerColumns().map(function(col){ return col.label; });
+      var body = students.map(function(st){
+        return [
+          st.name,
+          st.nis || "–",
+          st.nisn || "–",
+          st.rank == null ? "–" : st.rank,
+          st.rata == null ? "–" : fmt2(st.rata),
+          leggerStrongText(st.strong),
+          leggerStrongText(st.weak),
+          st.catatan || ""
+        ];
+      });
+      var medalFill = {1: [252, 233, 184], 2: [227, 233, 230],
+                       3: [243, 223, 200]};
+      doc.autoTable({
+        head: [head], body: body, startY: y,
+        styles: {fontSize: 8.2, cellPadding: 1.8, halign: "center",
+                 valign: "middle", lineColor: [207, 223, 217],
+                 lineWidth: 0.15, textColor: [16, 35, 31]},
+        headStyles: {fillColor: [11, 110, 93], textColor: 255,
+                     fontStyle: "bold", halign: "center", fontSize: 8.6},
+        alternateRowStyles: {fillColor: [237, 245, 241]},
+        columnStyles: {
+          0: {halign: "left", cellWidth: 42, fontStyle: "bold"},
+          1: {cellWidth: 20},
+          2: {cellWidth: 26},
+          3: {cellWidth: 18, fontStyle: "bold"},
+          4: {cellWidth: 22, fontStyle: "bold", textColor: [7, 73, 61]},
+          5: {halign: "left", cellWidth: 32},
+          6: {halign: "left", cellWidth: 32},
+          7: {halign: "left", cellWidth: 81}
+        },
+        margin: {left: 12, right: 12, bottom: 14},
+        didParseCell: function(d){
+          if(d.section !== "body") return;
+          var st = students[d.row.index];
+          if(!st) return;
+          if(d.column.index === 0 && st.duplicateName)
+            d.cell.styles.fillColor = [253, 240, 215];
+          if(d.column.index === 3 && medalFill[st.rank]){
+            d.cell.styles.fillColor = medalFill[st.rank];
+            d.cell.styles.fontSize = 10;
+          }
+        },
+        didDrawPage: function(d){
+          doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+          doc.setTextColor(120, 120, 120);
+          doc.text("Legger Nilai " + cls.className +
+            " — Katrol Nilai KKM by AsyariChie — halaman " + d.pageNumber,
+            pageW - 12, pageH - 8, {align: "right"});
+        }
+      });
+    });
+    doc.save(leggerFileName("pdf"));
+    toast("PDF Legger ringkas diunduh, terpisah per kelas, urut peringkat. " +
+      "Bila unduhan legger lama masih ada di HP, hapus dulu file lama itu " +
+      "sebelum membuka file baru agar tidak tertukar.");
+  }catch(err){
+    toast("PDF legger gagal dibuat" + (err && err.message ? ": " + err.message : "") +
+      ". Periksa koneksi untuk pustaka PDF lalu coba lagi.");
+  }
+}
+
+/* ---------- kejadian panel legger ---------- */
+$("btnUploadLegger").addEventListener("click", function(){ $("leggerInput").click(); });
+$("leggerDrop").addEventListener("click", function(){ $("leggerInput").click(); });
+$("leggerDrop").addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("leggerInput").click(); }
+});
+$("leggerInput").addEventListener("change", function(e){
+  readLeggerFile(e.target.files && e.target.files[0]);
+  e.target.value = "";
+});
+["dragenter", "dragover"].forEach(function(ev){
+  $("leggerDrop").addEventListener(ev, function(e){
+    e.preventDefault(); $("leggerDrop").classList.add("over");
+  });
+});
+["dragleave", "drop"].forEach(function(ev){
+  $("leggerDrop").addEventListener(ev, function(e){
+    e.preventDefault(); $("leggerDrop").classList.remove("over");
+  });
+});
+$("leggerDrop").addEventListener("drop", function(e){
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  readLeggerFile(f);
+});
+$("btnSampleLegger").addEventListener("click", loadSampleLegger);
+$("btnClearLegger").addEventListener("click", function(){
+  leggerState.classes = []; leggerState.fileName = ""; leggerState.isSample = false;
+  leggerState.expanded = {};
+  renderLegger();
+  toast("Data legger dihapus dari panel. File nilai katrol tidak terpengaruh.");
+});
+$("btnLeggerExcel").addEventListener("click", exportLeggerExcel);
+$("btnLeggerPdf").addEventListener("click", exportLeggerPdf);
+$("btnLeggerExcelTop").addEventListener("click", exportLeggerExcel);
+$("btnLeggerPdfTop").addEventListener("click", exportLeggerPdf);
+$("btnLeggerExpandAll").addEventListener("click", function(){
+  leggerState.classes.forEach(function(cls){
+    cls.students.forEach(function(st){ leggerState.expanded[st.id] = true; });
+  });
+  renderLegger();
+});
+$("btnLeggerCollapseAll").addEventListener("click", function(){
+  leggerState.expanded = {};
+  renderLegger();
+});
+$("leggerResult").addEventListener("click", function(e){
+  var head = e.target.closest ? e.target.closest("[data-legger-toggle]") : null;
+  if(!head) return;
+  var id = head.getAttribute("data-legger-toggle");
+  var detail = head.parentNode.querySelector(".legger-detail");
+  var open = head.getAttribute("aria-expanded") !== "true";
+  head.setAttribute("aria-expanded", open ? "true" : "false");
+  if(detail) detail.hidden = !open;
+  var label = head.querySelector(".legger-open-text");
+  if(label) label.textContent = open ? "Tutup" : "Buka";
+  if(open) leggerState.expanded[id] = true;
+  else delete leggerState.expanded[id];
+});
+["leggerSearch", "leggerFilterClass", "leggerSort"].forEach(function(id){
+  $(id).addEventListener("input", renderLegger);
+  $(id).addEventListener("change", renderLegger);
+});
+$("leggerResult").addEventListener("input", function(e){
+  var key = e.target.getAttribute && e.target.getAttribute("data-legger-catatan");
+  if(!key) return;
+  var parts = key.split(":");
+  var cls = leggerState.classes[parseInt(parts[0], 10)];
+  if(!cls) return;
+  var student = cls.students.filter(function(st){
+    return st.id === parseInt(parts[1], 10);
+  })[0];
+  if(student){
+    student.catatan = e.target.value;
+    student.catatanDariFile = false;
+  }
+});
+$("btnRegenCatatan").addEventListener("click", function(){
+  leggerState.classes.forEach(function(cls){
+    cls.students.forEach(function(st){ st.existingCatatan = ""; });
+    computeLeggerClass(cls);
+  });
+  renderLegger();
+  toast("Catatan Wali Kelas dibuat ulang otomatis. Periksa dan edit lagi bila perlu sebelum diunduh.");
+});
+renderLegger();
+</script>
+
 </body>
 </html>
