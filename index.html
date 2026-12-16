@@ -732,7 +732,7 @@
       format <b>.xlsx, .xls, .csv</b>). Aplikasi <b>tidak mengkatrol ulang</b> nilai legger; aplikasi hanya
       menghitung <b>Jumlah, Rata-rata, Peringkat per kelas</b>, mata pelajaran terkuat &amp; terlemah tiap anak,
       lalu menuliskan draf <b>Catatan Wali Kelas</b> yang bisa Anda edit sebelum diunduh —
-      catatan itu <b>tidak menyebutkan peringkat</b> siswa. Upload <b>legger asli</b> yang berisi
+      catatan itu <b>1–3 kalimat</b> yang humble dan bijaksana, seimbang antara apresiasi dan saran perbaikan, berorientasi langkah ke depan, serta <b>tidak menyebutkan peringkat maupun mata pelajaran tertentu</b>. Upload <b>legger asli</b> yang berisi
       nilai per mata pelajaran, bukan file hasil unduhan ringkas berperingkat.
       Header dua baris dengan grup mapel (mis. PAI dan Mulok) dikenali. Kolom submapel yang masih
       kosong total (gurunya belum mengisi) tidak dihitung pada upload kali ini saja — begitu file
@@ -762,11 +762,11 @@
       <label class="f">Kelas
         <select id="leggerFilterClass"><option value="">Semua kelas</option></select>
       </label>
-      <label class="f">Urutkan tampilan
+      <label class="f">Urutkan tampilan &amp; unduhan
         <select id="leggerSort">
-          <option value="rank" selected>Peringkat</option>
+          <option value="asli" selected>Sesuai file asli</option>
+          <option value="rank">Peringkat</option>
           <option value="nama">Nama A–Z</option>
-          <option value="asli">Urutan file asli</option>
         </select>
       </label>
       <button class="btn ghost" id="btnRegenCatatan" type="button">Buat Ulang Catatan Otomatis</button>
@@ -776,11 +776,16 @@
     <div class="legger-top-exports" id="leggerTopExports" hidden>
       <h3>Unduh hasil legger</h3>
       <p class="desc">Tombol unduh ditaruh di sini juga supaya tidak perlu scroll jauh ke bawah.
-        Daftar siswa di bawah tampil <b>ringkas</b> (peringkat, nama, jumlah, rata-rata) —
-        ketuk kartu siswa untuk membuka nilai per mapel dan Catatan Wali Kelasnya.
+        Daftar siswa di bawah tampil <b>ringkas</b> (peringkat, nama, jumlah, rata-rata).
+        <b>File unduhan Excel dan PDF mengikuti persis pilihan Urutkan tampilan &amp; unduhan
+        di atas</b>: pilih <b>Sesuai file asli</b> maka baris unduhan sama persis urutannya dengan
+        legger yang diupload; pilih <b>Nama A–Z</b> maka baris unduhan urut nama A ke Z; pilih
+        <b>Peringkat</b> maka baris unduhan urut peringkat 1 ke bawah. Peringkat dan catatan
+        tiap anak tidak berubah, hanya urutan barisnya.
+        Ketuk kartu siswa untuk membuka nilai per mapel dan Catatan Wali Kelasnya.
         File unduhan juga <b>ringkas 8 kolom</b>: Nama, NIS, NISN, Peringkat, Nilai Rata-rata,
-        Mapel Terkuat, Mapel Terlemah, Catatan — tanpa kolom nilai per mapel, urut peringkat,
-        dan kolom Nama terkunci saat digeser.</p>
+        Mapel Terkuat, Mapel Terlemah, Catatan — tanpa kolom nilai per mapel,
+        serta kolom Nama terkunci saat digeser.</p>
       <div class="exports">
         <button class="btn" id="btnLeggerExcelTop" type="button" disabled>
           <span class="fmt">Unduh Excel Legger</span><small>.xlsx · satu sheet per kelas, siap cetak</small></button>
@@ -800,8 +805,10 @@
     </div>
     <p class="download-note" id="leggerDownloadNote" role="status">
       Unduhan legger ringkas 8 kolom: Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat,
-      Mapel Terlemah, dan Catatan — tanpa kolom nilai per mapel. Barisnya urut menurut peringkat,
-      dan kolom Nama terkunci saat tabel digeser ke kanan.</p>
+      Mapel Terlemah, dan Catatan — tanpa kolom nilai per mapel. Baris file unduhan
+      <b>mengikuti pilihan Urutkan tampilan &amp; unduhan</b> di atas (bawaan: Sesuai file asli;
+      bisa diganti Nama A–Z atau Peringkat 1 ke bawah), dan kolom Nama terkunci saat
+      tabel digeser ke kanan.</p>
   </section>
 
   <!-- Fairness -->
@@ -4711,34 +4718,38 @@ function prettySubject(label){
   return LEGGER_SUBJECT_PRETTY[text.toLowerCase()] || text;
 }
 
-/* Draf Catatan Wali Kelas: humble, ceria, simpel, penuh makna.
-   Kategori nada mengikuti peringkat 1-3, 4-10, 11 dst secara INTERNAL,
-   tetapi isi catatan TIDAK PERNAH menyebutkan peringkat maupun angka
-   rata-rata siswa (permintaan wali kelas). Beberapa varian dirotasi agar
-   siswa yang berdekatan tidak menerima kalimat yang sama. Sentuhan
-   personal hanya dari data anak (mapel terkuat/terlemah), tanpa
-   mengarang sifat anak. */
+/* Draf Catatan Wali Kelas: humble dan bijaksana, bahasa positif yang
+   spesifik, 1-3 kalimat singkat dan padat per anak. Setiap catatan
+   seimbang: apresiasi atas usaha/kemajuan anak, saran perbaikan yang
+   lembut, dan orientasi langkah ke depan (kebiasaan konkret berikutnya
+   serta dukungan orang tua/guru). Kategori nada mengikuti peringkat
+   1-3, 4-10, 11 dst secara INTERNAL, tetapi isi catatan TIDAK PERNAH
+   menyebutkan peringkat, angka rata-rata, maupun mata pelajaran
+   tertentu (mapel terkuat/terlemah hanya tampil di kolomnya sendiri,
+   tidak disisipkan ke catatan). Beberapa varian dirotasi agar siswa
+   yang berdekatan tidak menerima kalimat yang sama, dan catatan tetap
+   bisa diedit manual sebelum diunduh. */
 var LEGGER_CATATAN = {
   top: [
-    "Alhamdulillah, capaian belajar Ananda {nama} semester ini sangat menggembirakan. Kekuatan pada {terkuat} patut disyukuri. Semoga tetap rendah hati, rajin belajar, dan menjadi teladan yang baik bagi teman-temannya.",
-    "Selamat untuk Ananda {nama} atas hasil belajarnya yang membanggakan, terutama pada {terkuat}. Terus pertahankan semangat belajar dan jaga selalu sikap santun dalam keseharian.",
-    "Syukur alhamdulillah, Ananda {nama} menunjukkan hasil belajar yang sangat baik. Kekuatan pada {terkuat} menjadi modal yang baik untuk melangkah lebih jauh. Semoga ilmu yang diperoleh bermanfaat dan membawa keberkahan.",
-    "Ananda {nama} menutup semester ini dengan capaian yang menggembirakan, terutama pada {terkuat}. Tetaplah tekun, rendah hati, dan senang membantu teman dalam belajar.",
-    "Alhamdulillah, hasil belajar Ananda {nama} patut disyukuri. Nilai {terkuat} menjadi yang tertinggi di antara mata pelajarannya. Semoga capaian ini menjadi penyemangat untuk terus berprestasi dengan akhlak yang mulia."
+    "Alhamdulillah, Ananda {nama} menunjukkan ketekunan dan tanggung jawab yang membanggakan dalam belajar. Terus jaga kebiasaan baik ini, sambil melatih keberanian bertanya dan berbagi pemahaman dengan teman. Dengan dukungan keluarga, insya Allah Ananda akan tumbuh semakin percaya diri dan rendah hati.",
+    "Syukur alhamdulillah, usaha Ananda {nama} yang konsisten membuahkan hasil belajar yang sangat baik. Pertahankan kedisiplinan ini dan perdalam pemahaman dengan membaca serta berlatih secara teratur. Semoga ilmu yang diperoleh bermanfaat dan menjadi bekal untuk melangkah lebih jauh.",
+    "Ananda {nama} patut disyukuri atas kesungguhan dan kemandiriannya dalam mengikuti pembelajaran. Tetap rendah hati, jaga kerapian tugas, dan jangan ragu meminta bimbingan saat menghadapi kesulitan. Dengan doa dan dukungan orang tua, insya Allah capaian berikutnya semakin berkah.",
+    "Alhamdulillah, Ananda {nama} menunjukkan semangat belajar yang kuat dan sikap santun dalam keseharian. Terus rawat kebiasaan baik ini, serta latih ketelitian agar hasil belajar semakin mantap. Semoga Ananda menjadi teladan yang menenangkan bagi teman-temannya.",
+    "Hasil belajar Ananda {nama} mencerminkan usaha yang sungguh-sungguh dan patut disyukuri. Jaga konsistensi belajar di rumah, dan biasakan mengulang materi sedikit demi sedikit setiap hari. Dengan bimbingan guru dan keluarga, insya Allah Ananda akan terus berkembang dengan akhlak yang mulia."
   ],
   tengah: [
-    "Alhamdulillah, capaian belajar Ananda {nama} semester ini sudah baik. Kekuatan pada {terkuat} dapat terus dikembangkan. Dengan ketekunan, insyaallah hasilnya akan semakin meningkat.",
-    "Ananda {nama} menunjukkan hasil belajar yang baik pada semester ini, dengan capaian terbaik pada {terkuat}. Teruslah belajar dengan gembira dan jangan ragu bertanya bila ada pelajaran yang belum dipahami.",
-    "Selamat, Ananda {nama} telah belajar dengan baik semester ini. Kekuatan pada {terkuat} patut disyukuri dan dijaga. Semoga semakin percaya diri dan tekun dalam mengikuti pembelajaran berikutnya.",
-    "Hasil belajar Ananda {nama} semester ini menggembirakan, dengan capaian terbaik pada {terkuat}. Tetap semangat, karena usaha yang istiqamah akan membuahkan hasil yang lebih baik.",
-    "Ananda {nama} menunjukkan hasil yang baik dengan kekuatan pada {terkuat}. Semoga terus rajin berlatih, sambil perlahan meningkatkan {terlemah}, agar prestasinya semakin gemilang."
+    "Alhamdulillah, Ananda {nama} menunjukkan kemajuan yang baik berkat usaha dan ketekunannya. Terus tingkatkan konsistensi belajar, terutama dengan mengulang materi secara singkat dan teratur di rumah. Dengan dukungan keluarga, insya Allah hasil berikutnya akan semakin mantap.",
+    "Ananda {nama} telah belajar dengan sungguh-sungguh dan menunjukkan tanggung jawab yang baik. Latih keberanian bertanya saat ada hal yang belum dipahami, agar pemahaman semakin utuh. Semoga langkah kecil yang istiqamah ini membawa Ananda semakin percaya diri.",
+    "Syukur alhamdulillah, capaian Ananda {nama} semester ini menggembirakan dan patut dihargai. Jaga kedisiplinan menyelesaikan tugas, dan biasakan membaca kembali catatan belajar sebelum beristirahat. Dengan bimbingan orang tua dan guru, insya Allah kemajuannya akan terus berlanjut.",
+    "Ananda {nama} menunjukkan semangat dan kemauan belajar yang baik sepanjang semester ini. Tingkatkan ketelitian dan atur waktu belajar dengan lebih teratur agar hasilnya semakin optimal. Semoga Ananda tumbuh semakin mandiri dan yakin pada kemampuannya.",
+    "Alhamdulillah, usaha Ananda {nama} yang tekun telah membuahkan hasil yang baik. Terus rawat kebiasaan positif ini, sambil berlatih fokus dan menyelesaikan tugas tepat waktu. Dengan doa serta dukungan keluarga, insya Allah capaian berikutnya semakin membanggakan."
   ],
   bawah: [
-    "Ananda {nama} telah menyelesaikan semester ini dengan usaha yang patut dihargai. Capaian terbaiknya pada {terkuat} menjadi modal yang baik untuk terus berkembang. Dengan bimbingan dan latihan yang rutin, insyaallah hasil belajarnya akan semakin meningkat.",
-    "Setiap anak memiliki proses belajarnya masing-masing, dan Ananda {nama} menunjukkan kekuatan pada {terkuat}. Teruslah bersemangat dan berlatih sedikit demi sedikit, terutama pada {terlemah}, agar hasilnya semakin baik.",
-    "Alhamdulillah, Ananda {nama} telah menyelesaikan semester ini dengan baik. Nilai {terkuat} menjadi capaian terbaiknya. Semoga semakin tekun, percaya diri, dan gembira dalam belajar.",
-    "Hasil belajar Ananda {nama} semester ini menjadi pijakan untuk melangkah lebih baik. Kekuatan pada {terkuat} dapat menjadi penyemangat, sementara latihan pada {terlemah} akan membantu meningkatkan hasil berikutnya.",
-    "Ananda {nama} menunjukkan capaian terbaik pada {terkuat}. Jangan berkecil hati, teruslah berusaha dan berdoa; setiap usaha yang sungguh-sungguh akan membuahkan hasil."
+    "Ananda {nama} telah berusaha menyelesaikan semester ini dengan kesungguhan yang patut dihargai. Terus berlatih sedikit demi sedikit setiap hari, dan jangan ragu meminta bimbingan saat menghadapi kesulitan. Dengan dukungan keluarga dan guru, insya Allah Ananda akan semakin percaya diri dan berkembang.",
+    "Setiap anak bertumbuh dengan prosesnya masing-masing, dan Ananda {nama} menunjukkan kemauan untuk terus belajar. Biasakan mengulang materi secara singkat dan teratur, serta berani bertanya bila belum memahami. Semoga langkah-langkah kecil ini membuahkan kemajuan yang nyata pada semester berikutnya.",
+    "Alhamdulillah, Ananda {nama} menunjukkan ketekunan dalam mengikuti pembelajaran semester ini. Jaga semangat tersebut dengan jadwal belajar yang sederhana dan konsisten di rumah. Dengan doa dan pendampingan orang tua, insya Allah hasil belajar Ananda akan semakin meningkat.",
+    "Usaha Ananda {nama} selama semester ini menjadi pijakan yang baik untuk melangkah lebih jauh. Tingkatkan kedisiplinan menyelesaikan tugas dan latih keberanian menyampaikan pendapat dengan santun. Semoga Ananda tumbuh semakin mandiri, tekun, dan yakin pada kemampuannya.",
+    "Ananda {nama} patut diapresiasi atas kesabaran dan usahanya dalam proses belajar. Terus biasakan membaca dan berlatih secara rutin, serta ceritakan kesulitan belajar kepada guru atau orang tua. Dengan bimbingan yang hangat, insya Allah Ananda akan menunjukkan kemajuan yang membanggakan."
   ]
 };
 function leggerCategory(rank){
@@ -4747,25 +4758,59 @@ function leggerCategory(rank){
   if(rank <= 10) return "tengah";
   return "bawah";
 }
+function leggerCatatanPerluDibuatUlang(text, subjects){
+  /* Catatan bawaan file hanya dipertahankan bila sudah sesuai aturan:
+     1-3 kalimat, tanpa peringkat, tanpa angka rata-rata, dan tanpa
+     menyebutkan mata pelajaran tertentu. Selain itu dibuat ulang agar
+     catatan lama (mis. dari hasil unduhan sebelumnya) tidak terbawa. */
+  var t = String(text || "").trim();
+  if(!t) return true;
+  if(/peringkat/i.test(t)) return true;
+  if(/rata[-\s]?rata\s*[:=]?\s*\d/i.test(t)) return true;
+  var sentences = t.split(/[.!?]+/).filter(function(x){ return x.trim(); });
+  if(sentences.length > 3) return true;
+  var terms = ["matematika", "bahasa indonesia", "bahasa inggris",
+    "bahasa arab", "bahasa jawa", "ipas", "pjok", "pai", "ppkn", "pkn",
+    "sbdp", "sbp", "fikih", "fiqih", "akidah akhlak",
+    "sejarah kebudayaan islam", "ski", "quran hadis", "qur'an hadis",
+    "mulok", "informatika", "seni budaya", "pendidikan jasmani",
+    "ilmu pengetahuan alam", "ilmu pengetahuan sosial", "ipa", "ips"];
+  Object.keys(LEGGER_SUBJECT_PRETTY).forEach(function(k){
+    terms.push(k);
+    terms.push(LEGGER_SUBJECT_PRETTY[k].toLowerCase());
+  });
+  (subjects || []).forEach(function(label){
+    var text2 = String(label || "").trim().toLowerCase();
+    if(text2) terms.push(text2);
+    text2.split(/[-\/\s]+/).forEach(function(part){
+      if(part.length >= 2 && part !== "nilai") terms.push(part);
+    });
+    terms.push(prettySubject(label).toLowerCase());
+  });
+  var lower = " " + t.toLowerCase() + " ";
+  for(var i = 0; i < terms.length; i++){
+    var term = String(terms[i] || "").trim();
+    if(term.length < 2) continue;
+    var esc = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if(new RegExp("(^|[^a-z])" + esc + "([^a-z]|$)").test(lower)) return true;
+  }
+  return false;
+}
 function makeLeggerCatatan(student, className, variantIndex){
   var nama = firstNameOf(student.name) || titleCaseName(student.name);
   if(student.rata == null || !student.filledCount){
-    return "Nilai Ananda " + nama + " pada semester ini belum lengkap terisi. " +
-      "Mohon dibimbing untuk melengkapi pembelajaran dan penilaian yang tertinggal, " +
-      "semoga Ananda tetap semangat belajar.";
+    return "Ananda " + nama + " telah mengikuti proses belajar semester ini, " +
+      "dan usahanya patut dihargai. Mohon pendampingan keluarga untuk melengkapi " +
+      "pembelajaran serta penilaian yang masih tertinggal, sedikit demi sedikit " +
+      "dan tanpa terburu-buru. Dengan dukungan guru dan orang tua, insya Allah " +
+      "Ananda akan kembali belajar dengan percaya diri.";
   }
   var variants = LEGGER_CATATAN[leggerCategory(student.rank)];
   var template = variants[Math.abs(variantIndex || 0) % variants.length];
-  var terkuat = student.strong && student.strong.length
-    ? prettySubject(student.strong[0].label) : "mata pelajaran terbaiknya";
-  var terlemah = student.weak && student.weak.length
-    ? prettySubject(student.weak[0].label) : "mata pelajaran lainnya";
-  /* peringkat hanya memilih kategori nada di atas; angka peringkat dan
-     rata-rata sengaja tidak pernah ditulis ke dalam catatan */
-  return template
-    .replace(/\{nama\}/g, nama)
-    .replace(/\{terkuat\}/g, terkuat)
-    .replace(/\{terlemah\}/g, terlemah);
+  /* peringkat hanya memilih kategori nada di atas; peringkat, angka
+     rata-rata, dan mata pelajaran tertentu sengaja tidak pernah
+     ditulis ke dalam catatan */
+  return template.replace(/\{nama\}/g, nama);
 }
 
 /* ---------- membaca struktur legger (header 1 atau 2 baris) ---------- */
@@ -5204,12 +5249,12 @@ function computeLeggerClass(cls){
   byRank.forEach(function(st){
     var cat = leggerCategory(st.rank);
     var variant = counters[cat]++;
-    /* Catatan bawaan file dipertahankan, kecuali bila masih menyebutkan
-       peringkat / angka rata-rata (mis. dari file hasil unduhan lama):
-       catatan seperti itu dibuat ulang agar tidak terbawa ke output. */
+    /* Catatan bawaan file dipertahankan hanya bila sudah sesuai aturan
+       (1-3 kalimat, tanpa peringkat, angka rata-rata, maupun mata
+       pelajaran tertentu); selain itu dibuat ulang agar tidak terbawa
+       ke output. */
     var existingUsable = st.existingCatatan &&
-      !/peringkat/i.test(st.existingCatatan) &&
-      !/rata[-\s]?rata\s*[:=]?\s*\d/i.test(st.existingCatatan);
+      !leggerCatatanPerluDibuatUlang(st.existingCatatan, cls.subjects);
     if(existingUsable){
       st.catatan = st.existingCatatan;
       st.catatanDariFile = true;
@@ -5251,6 +5296,24 @@ function sortLeggerStudents(cls, sort){
   }
   return rows;
 }
+/* Urutan baris file unduhan (Excel & PDF) mengikuti pilihan yang sama
+   dengan tampilan di aplikasi: "asli" = persis urutan roster legger
+   yang diupload, "nama" = nama A-Z, "rank" = peringkat 1 ke bawah. */
+function leggerSortLabel(sort){
+  if(sort === "nama") return "Nama A\u2013Z";
+  if(sort === "rank") return "Peringkat 1 ke bawah";
+  return "Sesuai file asli";
+}
+function leggerSortPhrase(sort){
+  if(sort === "nama") return "urut nama A\u2013Z";
+  if(sort === "rank") return "urut peringkat 1 ke bawah";
+  return "sesuai urutan file asli yang diupload";
+}
+function leggerSortFilePart(sort){
+  if(sort === "nama") return "Urutan_Nama_AZ";
+  if(sort === "rank") return "Urutan_Peringkat";
+  return "Urutan_File_Asli";
+}
 function leggerStrongText(list){
   if(!list || !list.length) return "–";
   return list.map(function(x){
@@ -5262,7 +5325,8 @@ function leggerStrongText(list){
    File output sengaja diringkas: kolom nilai per mapel, Jumlah, Mapel
    Terisi, dan JK TIDAK ditampilkan. Urutan kolom persis delapan:
    Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat,
-   Mapel Terlemah, Catatan. Baris selalu urut menurut peringkat.
+   Mapel Terlemah, Catatan. Urutan baris mengikuti pilihan tampilan
+   yang sedang aktif (file asli / Nama A-Z / peringkat).
    Nilai per mapel tetap bisa dilihat di kartu siswa pada aplikasi. */
 function leggerColumns(){
   return [
@@ -5276,7 +5340,7 @@ function leggerColumns(){
     {key: "catatan", label: "Catatan", width: 64}
   ];
 }
-function leggerMetaLines(cls){
+function leggerMetaLines(cls, sortMode){
   var meta = cls.meta || {};
   var lines = [];
   if(meta.madrasah) lines.push("Madrasah/Sekolah: " + meta.madrasah);
@@ -5284,7 +5348,9 @@ function leggerMetaLines(cls){
   if(meta.semester) parts.push("Semester: " + meta.semester);
   if(meta.tahunAjaran) parts.push("Tahun Ajaran: " + meta.tahunAjaran);
   lines.push(parts.join("   |   "));
-  var note = "Peringkat dihitung dari rata-rata " + cls.subjects.length +
+  var note = "Urutan baris: " + leggerSortLabel(sortMode || "asli") +
+    " (mengikuti pilihan tampilan di aplikasi). " +
+    "Peringkat dihitung dari rata-rata " + cls.subjects.length +
     " mata pelajaran yang sudah terisi (" + cls.subjects.join(", ") +
     "). Nilai final tidak diubah.";
   if(cls.emptySubjects.length){
@@ -5311,10 +5377,12 @@ function leggerFilePart(s){
   return String(s || "").replace(/[^A-Za-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "") || "Kelas";
 }
-function leggerFileName(ext){
+function leggerFileName(ext, sortMode){
   var classPart = leggerState.classes.length === 1
     ? "_" + leggerFilePart(leggerState.classes[0].className) : "";
-  return "Legger_Nilai" + classPart + "_Berperingkat_" + fileStamp() + "." + ext;
+  return "Legger_Nilai" + classPart + "_" +
+    leggerSortFilePart(sortMode || leggerSortValue()) + "_" +
+    fileStamp() + "." + ext;
 }
 /* Workbook legger ditulis dengan xlsx-js-style (fork SheetJS 0.18.5
    dengan dukungan warna/font/border sel; API-nya sama persis), supaya
@@ -5344,15 +5412,16 @@ function leggerCellStyle(fill, font, align){
     border: {top: side, bottom: side, left: side, right: side}
   };
 }
-function buildLeggerWorkbook(classes){
+function buildLeggerWorkbook(classes, sortMode){
+  var sort = sortMode || leggerSortValue();
   var X = window.XLSX_STYLE || window.XLSX;
   var wb = X.utils.book_new();
   var usedNames = {};
   var sheetInfos = [];
   classes.forEach(function(cls){
     var cols = leggerColumns();
-    var rows = sortLeggerStudents(cls, "rank");
-    var metaLines = leggerMetaLines(cls);
+    var rows = sortLeggerStudents(cls, sort);
+    var metaLines = leggerMetaLines(cls, sort);
     var headerIdx = metaLines.length + 2; /* judul + meta + garis aksen */
     var aoa = [["LEGGER NILAI " + cls.className]]
       .concat(metaLines.map(function(line){ return [line]; }))
@@ -5573,7 +5642,7 @@ function injectLeggerPrintFreeze(bytes, sheetInfos){
 }
 
 /* ---------- tampilan legger ---------- */
-function leggerSortValue(){ return $("leggerSort").value || "rank"; }
+function leggerSortValue(){ return $("leggerSort").value || "asli"; }
 function renderLegger(){
   var classes = leggerState.classes;
   var has = classes.length > 0;
@@ -5601,7 +5670,12 @@ function renderLegger(){
     "<b>" + totalStudents + " siswa</b> dari " + classes.length + " kelas (" +
     esc(classes.map(function(c){ return c.className; }).join(", ")) +
     "). Nilai final tidak diubah; peringkat dihitung dari rata-rata mapel yang terisi. " +
-    "Daftar siswa tampil ringkas — ketuk kartu siswa untuk membuka nilai per mapel dan " +
+    "Daftar siswa tampil ringkas, dan file unduhan Excel/PDF mengikuti pilihan " +
+    "Urutkan tampilan & unduhan yang sedang aktif: " +
+    "<b>" + leggerSortLabel(leggerSortValue()) + "</b> " +
+    "(Sesuai file asli = sama persis dengan legger yang diupload, Nama A\u2013Z = urut nama, " +
+    "Peringkat = peringkat 1 ke bawah) — " +
+    "ketuk kartu siswa untuk membuka nilai per mapel dan " +
     "Catatan Wali Kelasnya (draf otomatis, bisa diedit) sebelum diunduh.";
   var filter = $("leggerFilterClass"), current = filter.value;
   filter.innerHTML = '<option value="">Semua kelas</option>' + classes.map(function(cls){
@@ -5723,10 +5797,15 @@ function renderLegger(){
     "<b>Siap diunduh:</b> " + totalStudents + " siswa dari " + classes.length +
     " kelas. Unduhan ringkas 8 kolom: Nama, NIS, NISN, Peringkat, Nilai Rata-rata, " +
     "Mapel Terkuat, Mapel Terlemah, dan Catatan (termasuk yang sudah Anda edit) — " +
-    "tanpa kolom nilai per mapel. Barisnya urut menurut peringkat dan kolom Nama " +
-    "terkunci saat digeser ke kanan. " +
-    "Nama file unduhan dibuat aman untuk HP (tanpa spasi/titik, mis. " +
-    "<b>Legger_Nilai_VI_A_Berperingkat.xlsx</b>); bila unduhan legger lama masih ada di HP, " +
+    "tanpa kolom nilai per mapel. Baris file unduhan mengikuti pilihan tampilan " +
+    "yang sedang aktif: <b>" + leggerSortLabel(leggerSortValue()) + "</b> (" +
+    leggerSortPhrase(leggerSortValue()) + "), dan kolom Nama terkunci saat " +
+    "digeser ke kanan. Ganti pilihan Urutkan tampilan & unduhan di atas bila " +
+    "ingin urutan unduhan yang lain. " +
+    "Nama file unduhan dibuat aman untuk HP dan menyebut urutannya (tanpa " +
+    "spasi/titik, mis. <b>Legger_Nilai_VI_A_" +
+    leggerSortFilePart(leggerSortValue()) + ".xlsx</b>); " +
+    "bila unduhan legger lama masih ada di HP, " +
     "hapus dulu file lama itu sebelum membuka file baru agar tidak tertukar." +
     (leggerState.isSample
       ? " <b>Perhatian: yang tampil masih CONTOH legger fiktif.</b>" : "");
@@ -5737,6 +5816,10 @@ function setLeggerData(classes, skipped, fileName, isSample){
   leggerState.isSample = !!isSample;
   leggerState.expanded = {};
   $("leggerSearch").value = "";
+  /* tampilan dan unduhan bawaan mengikuti urutan roster file asli
+     yang diupload; pengguna bisa menggantinya ke Nama A-Z atau
+     Peringkat, dan unduhan Excel/PDF mengikuti pilihan itu */
+  $("leggerSort").value = "asli";
   renderLegger();
   var total = classes.reduce(function(s, c){ return s + c.students.length; }, 0);
   toast("Legger terbaca: " + total + " siswa dari " + classes.length +
@@ -5813,21 +5896,22 @@ function exportLeggerExcel(){
   if(typeof XLSX === "undefined" && !window.XLSX_STYLE){
     toast("Pustaka Excel belum termuat, periksa koneksi lalu coba lagi."); return;
   }
+  var sort = leggerSortValue();
   var built;
   try{
-    built = buildLeggerWorkbook(leggerState.classes);
+    built = buildLeggerWorkbook(leggerState.classes, sort);
   }catch(err){
     toast("Excel legger gagal dibuat" + (err && err.message ? ": " + err.message : "") +
       ". Periksa koneksi untuk pustaka Excel lalu coba lagi.");
     return;
   }
-  var fileName = leggerFileName("xlsx");
+  var fileName = leggerFileName("xlsx", sort);
   var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   function saveBytes(bytes, locked){
     download(new Blob([bytes], {type: mime}), fileName);
     toast("Excel Legger ringkas diunduh: satu sheet per kelas, 8 kolom " +
       "(Nama, NIS, NISN, Peringkat, Nilai Rata-rata, Mapel Terkuat, " +
-      "Mapel Terlemah, Catatan), urut peringkat" +
+      "Mapel Terlemah, Catatan), " + leggerSortPhrase(sort) +
       (locked ? ", kolom Nama terkunci saat digeser" : "") +
       ". Bila unduhan legger lama masih ada di HP, hapus dulu file lama " +
       "itu sebelum membuka file baru agar tidak tertukar.");
@@ -5861,6 +5945,7 @@ function exportLeggerPdf(){
       toast("Pustaka tabel PDF belum termuat sempurna, periksa koneksi lalu coba lagi.");
       return;
     }
+    var sort = leggerSortValue();
     var pageW = doc.internal.pageSize.getWidth();
     var pageH = doc.internal.pageSize.getHeight();
     leggerState.classes.forEach(function(cls, ci){
@@ -5873,7 +5958,7 @@ function exportLeggerPdf(){
       doc.text("Legger Nilai " + cls.className, pageW / 2, 18.6,
         {align: "center"});
       var y = 28;
-      var metaLines = leggerMetaLines(cls);
+      var metaLines = leggerMetaLines(cls, sort);
       metaLines.forEach(function(line, i){
         var isNote = i === metaLines.length - 1;
         doc.setFont("helvetica", isNote ? "italic" : "bold");
@@ -5886,8 +5971,9 @@ function exportLeggerPdf(){
         });
       });
       y += 2;
-      /* kolom ringkas yang sama persis dengan Excel, urut peringkat */
-      var students = sortLeggerStudents(cls, "rank");
+      /* kolom ringkas yang sama persis dengan Excel; urutan baris
+         mengikuti pilihan tampilan yang sedang aktif */
+      var students = sortLeggerStudents(cls, sort);
       var head = leggerColumns().map(function(col){ return col.label; });
       var body = students.map(function(st){
         return [
@@ -5942,8 +6028,9 @@ function exportLeggerPdf(){
         }
       });
     });
-    doc.save(leggerFileName("pdf"));
-    toast("PDF Legger ringkas diunduh, terpisah per kelas, urut peringkat. " +
+    doc.save(leggerFileName("pdf", sort));
+    toast("PDF Legger ringkas diunduh, terpisah per kelas, " +
+      leggerSortPhrase(sort) + ". " +
       "Bila unduhan legger lama masih ada di HP, hapus dulu file lama itu " +
       "sebelum membuka file baru agar tidak tertukar.");
   }catch(err){
